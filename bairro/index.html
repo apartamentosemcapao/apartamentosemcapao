@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pgTitle">Bairro — Capão da Canoa | ApartamentosEmCapão</title>
+<meta name="description" id="pgDesc" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,0,600;9..144,1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#0f2b2e;--ink-soft:#365a5c;--sand:#f3ede3;--paper:#faf7f1;--foam:#e8ded0;--coral:#e2603f;--gold:#c69a52;
+--line:rgba(15,43,46,.14);--shadow:0 20px 50px -24px rgba(15,43,46,.35)}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;line-height:1.1;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:60;background:rgba(250,247,241,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{font-family:'Fraunces',serif;font-size:22px;font-weight:600;display:flex;align-items:center;gap:9px}.logo b{color:var(--coral)}
+.pin{width:11px;height:11px;border-radius:50% 50% 50% 0;background:var(--coral);transform:rotate(-45deg);display:inline-block}
+.nav-links{display:flex;gap:26px;font-size:14.5px;font-weight:500}
+.nav-links a{color:var(--ink-soft)}.nav-links a:hover{color:var(--coral)}
+.nav-cta{background:var(--ink);color:var(--sand);padding:10px 20px;border-radius:100px;font-size:14px;transition:.2s}
+.nav-cta:hover{background:var(--coral)}
+.crumb{font-size:13px;color:var(--ink-soft);padding:20px 0 0}.crumb a:hover{color:var(--coral)}
+
+/* HERO */
+.hero{position:relative;border-radius:20px;overflow:hidden;margin-top:14px;min-height:350px;display:flex;align-items:flex-end;background:linear-gradient(160deg,#7fa6a3,#0f2b2e)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.35);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(15,43,46,.85))}
+.hero .cap{position:relative;padding:36px;color:#fff}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.9;margin-bottom:12px}
+.hero .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--coral)}
+.hero h1{font-size:clamp(34px,5.2vw,54px);font-weight:400}
+.hero h1 em{font-style:italic;color:#ffd9cc}
+.hero .sub{margin-top:8px;font-size:16.5px;opacity:.9}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:28px 0}
+.stat{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fff}
+.stat b{font-family:'Fraunces',serif;font-size:28px;display:block;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--ink-soft)}
+
+/* ARTIGO */
+.article{max-width:720px;padding:12px 0 8px}
+.article .lead{font-size:19px;color:var(--ink-soft);margin-bottom:18px}
+.article h2{font-size:26px;margin:32px 0 12px}
+.article p{margin-bottom:15px;color:#26413f}
+
+/* GRID */
+.gridhead{display:flex;justify-content:space-between;align-items:baseline;margin:44px 0 18px;gap:16px;flex-wrap:wrap}
+.gridhead h2{font-size:28px}
+.gridhead .cnt{font-size:14px;color:var(--ink-soft)}
+.filters{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap}
+.chip{font-size:13px;font-weight:500;color:var(--ink-soft);background:#fff;border:1px solid var(--line);padding:8px 14px;border-radius:100px;transition:.16s}
+.chip:hover{border-color:var(--ink-soft);color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--sand);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-bottom:70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .24s,box-shadow .24s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.thumb{aspect-ratio:16/10;position:relative;background:linear-gradient(150deg,#a9c3bf,#2f5254)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.45);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.thumb .badges{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
+.badge{font-size:11px;font-weight:600;padding:5px 11px;border-radius:100px}
+.badge.sit{background:rgba(255,255,255,.93);color:var(--ink)}
+.badge.sit.obra{background:var(--coral);color:#fff}
+.badge.feat{background:rgba(15,43,46,.8);color:#fff}
+.body{padding:17px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:19px;font-weight:500}
+.addr{font-size:13px;color:var(--ink);display:flex;gap:6px;align-items:flex-start}
+.addr svg{flex-shrink:0;margin-top:3px;color:var(--coral)}
+.desc{font-size:13px;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chips-mini{display:flex;flex-wrap:wrap;gap:6px}
+.chips-mini span{font-size:11px;background:var(--sand);padding:4px 10px;border-radius:100px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:13px;border-top:1px solid var(--line);font-size:13px}
+.units{color:var(--ink-soft)}.units b{color:var(--ink)}
+.go{font-weight:600;color:var(--coral)}
+.empty{grid-column:1/-1;text-align:center;padding:60px;color:var(--ink-soft);border:1.5px dashed var(--line);border-radius:16px}
+.empty b{color:var(--coral)}
+
+/* CTA */
+.band{background:var(--sand);border-radius:22px;padding:46px;text-align:center;margin-bottom:70px}
+.band h2{font-size:clamp(24px,3.4vw,34px);max-width:22ch;margin:0 auto}
+.band p{color:var(--ink-soft);max-width:52ch;margin:14px auto 24px;font-size:15.5px}
+.band .btn{display:inline-block;background:var(--ink);color:var(--sand);padding:14px 30px;border-radius:100px;font-weight:500;transition:.2s}
+.band .btn:hover{background:var(--coral)}
+
+footer{background:var(--ink);color:var(--foam);padding:44px 0;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;opacity:.85}
+.loading{padding:80px;text-align:center;color:var(--ink-soft)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.nav-links{display:none}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.hero .cap{padding:24px}.band{padding:32px 20px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+  <a class="logo" href="/"><span class="pin"></span>Apartamentos<b>emCapão</b></a>
+  <div class="nav-links"><a href="/">Comprar</a><a href="/edificios">Edifícios</a><a href="/bairro/navegantes">Navegantes</a><a href="/bairro/centro">Centro</a><a href="/bairro/zona-nova">Zona Nova</a></div>
+  <a class="nav-cta" href="#contato">Falar no WhatsApp</a>
+</nav></header>
+
+<div id="conteudo"><div class="loading">Carregando…</div></div>
+
+<footer><div class="wrap">
+  <span>© 2026 ApartamentosEmCapão.com.br · CRECI-RS 72.386</span>
+  <span>Rede CondominiosNaPraia.com.br</span>
+</div></footer>
+
+<script>
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON);
+const $ = id => document.getElementById(id);
+
+// slug do bairro: /bairro/centro  ou  ?b=centro
+const bslug = new URLSearchParams(location.search).get('b')
+           || location.pathname.split('/').filter(Boolean).pop();
+
+// ===== CONTEÚDO EDITORIAL DOS BAIRROS (texto original) =====
+const BAIRROS = {
+  'centro': {
+    nome: 'Centro',
+    tagline: 'O coração de Capão da Canoa, com a praia na esquina',
+    meta: 'Apartamentos no Centro de Capão da Canoa: edifícios beira-mar, prédios a poucas quadras do calçadão e todo o comércio ao alcance dos pés. Veja os edifícios da região.',
+    texto: [
+      {t:null, p:'Morar no Centro de Capão da Canoa é ter tudo por perto — literalmente. É onde se concentram o comércio, os bancos, os restaurantes e a vida da cidade durante o ano inteiro, não só no verão. E é onde estão os endereços mais cobiçados da orla.'},
+      {t:'A beira-mar e o calçadão', p:'A Avenida Beira Mar concentra os edifícios mais valorizados da cidade. São prédios com vista definitiva para o oceano, muitos com apenas um ou dois apartamentos por andar, onde a sala olha direto para a água. Do outro lado da avenida está o calçadão, o principal ponto de encontro de Capão — caminhada de manhã, sorvete à tarde, pôr do sol no fim do dia.'},
+      {t:'Comércio e conveniência', p:'A Avenida Paraguassú é a espinha dorsal do Centro. Supermercados, farmácias, padarias, agências bancárias e os restaurantes mais tradicionais da cidade ficam todos ali, em um raio que se percorre a pé. Para quem mora o ano todo, isso significa resolver o dia a dia sem carro — algo raro em cidade de praia.'},
+      {t:'Para quem é o Centro', p:'É o bairro de quem quer movimento e não abre mão da praia a poucos passos. Funciona bem tanto para o investidor que aluga na temporada (a demanda por beira-mar no verão é constante) quanto para quem escolheu morar em Capão em definitivo e valoriza ter a cidade funcionando o ano inteiro ao redor.'}
+    ]
+  },
+  'zona-nova': {
+    nome: 'Zona Nova',
+    tagline: 'Onde os lançamentos de alto padrão estão',
+    meta: 'Apartamentos na Zona Nova de Capão da Canoa: os lançamentos de alto padrão da cidade, com rooftops, piscinas aquecidas e vista mar. Conheça os edifícios.',
+    texto: [
+      {t:null, p:'Se você quer entender para onde Capão da Canoa está crescendo, olhe para a Zona Nova. É ali que as construtoras de alto padrão concentraram seus projetos nos últimos anos, e é ali que estão os prédios mais modernos da cidade.'},
+      {t:'O bairro dos lançamentos', p:'A explicação é geográfica: a Zona Nova tinha terrenos maiores e mais disponíveis que o Centro, o que permitiu projetos mais ambiciosos. O resultado são edifícios com rooftops de centenas de metros quadrados, piscinas de borda infinita voltadas para o mar, academias panorâmicas e áreas de lazer que competem com as de capital — coisas que não cabiam nos lotes apertados da região central.'},
+      {t:'Residencial, mas perto de tudo', p:'Apesar da explosão de lançamentos, a Zona Nova mantém o caráter residencial. As ruas são mais tranquilas que as do Centro, com menos trânsito de passagem, e várias praças — a Israel, a Flávio Boianovsky — organizam a vida do bairro. Ainda assim, o mar fica a poucas quadras e o comércio da Paraguassú, a minutos.'},
+      {t:'Para quem é a Zona Nova', p:'É o endereço de quem busca imóvel novo, com infraestrutura de lazer completa e potencial de valorização. Vale tanto para o investidor que quer entrar na planta e vender depois, quanto para a família que quer morar num prédio onde as crianças têm piscina, playground e espaço kids dentro de casa.'}
+    ]
+  },
+  'navegantes': {
+    nome: 'Navegantes',
+    tagline: 'O lado tranquilo e valorizado de Capão da Canoa',
+    meta: 'Apartamentos no Navegantes, Capão da Canoa: o bairro mais residencial da cidade, com lançamentos de alto padrão e praia a poucas quadras.',
+    texto: [
+      {t:null, p:'O Navegantes é o bairro para quem quer a praia de Capão da Canoa sem o ritmo intenso do centro. Residencial e arborizado, virou o endereço preferido de quem busca tranquilidade sem abrir mão da proximidade do mar.'},
+      {t:'Por que o Navegantes se valorizou', p:'Localizado ao sul do centro, na direção de Atlântida, o bairro combina ruas residenciais calmas com a comodidade de ter supermercados, farmácias, restaurantes e o hospital a curta distância. Foi para cá que boa parte das construtoras de alto padrão migrou nos últimos anos, atraída por terrenos maiores que permitem projetos com lazer completo e baixa densidade.'},
+      {t:'Para quem é o bairro', p:'Funciona para quem quer morar o ano todo e para quem busca uma segunda casa que valorize. As opções vão de studios e apartamentos de 1 dormitório, ideais para investir e alugar na temporada, até coberturas e unidades garden de 3 e 4 suítes para famílias que querem espaço perto do mar.'}
+    ]
+  }
+};
+
+const money = v => v ? 'R$ ' + Number(v).toLocaleString('pt-BR',{maximumFractionDigits:0}) : null;
+const PIN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+let EDIF = [], filtro = '';
+
+async function carregar(){
+  const B = BAIRROS[bslug];
+  if (!B){
+    $('conteudo').innerHTML = `<div class="wrap"><div class="loading"><h2>Bairro não encontrado</h2>
+      <p><a href="/edificios" style="color:var(--coral);font-weight:600">Ver todos os edifícios →</a></p></div></div>`;
+    return;
+  }
+  const { data, error } = await sb.from('edificios')
+    .select('nome,slug,situacao,endereco,unidades,dormitorios,descricao,infraestrutura,caracteristicas,foto_capa')
+    .eq('bairro', B.nome).eq('publicado', true).order('nome');
+  if (error){
+    $('conteudo').innerHTML = `<div class="wrap"><div class="loading">Erro: ${error.message}</div></div>`;
+    return;
+  }
+  EDIF = data || [];
+  render(B);
+}
+
+function render(B){
+  document.title = `Apartamentos no ${B.nome}, Capão da Canoa — Edifícios e Lançamentos`;
+  $('pgDesc').content = B.meta;
+
+  const obras = EDIF.filter(e=>e.situacao!=='Pronto').length;
+  const totalUn = EDIF.reduce((a,e)=>a+(e.unidades||0),0);
+
+  $('conteudo').innerHTML = `
+  <div class="wrap">
+    <div class="crumb"><a href="/">Início</a> › <a href="/edificios">Bairros</a> › <span>${B.nome}</span></div>
+    <section class="hero">
+      <div class="ph">Foto do bairro (CRM)</div><div class="veil"></div>
+      <div class="cap">
+        <span class="eyebrow"><span class="dot"></span>Bairro · Capão da Canoa</span>
+        <h1>Morar no <em>${B.nome}</em></h1>
+        <div class="sub">${B.tagline}</div>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><b>${EDIF.length}</b><span>Edifícios no site</span></div>
+      <div class="stat"><b>${obras}</b><span>Em obras / lançamentos</span></div>
+      <div class="stat"><b>${totalUn.toLocaleString('pt-BR')}</b><span>Unidades no bairro</span></div>
+      <div class="stat"><b>Capão</b><span>Litoral Norte Gaúcho</span></div>
+    </div>
+
+    <article class="article">
+      ${B.texto.map((s,i)=> (s.t?`<h2>${s.t}</h2>`:'') +
+        `<p class="${i===0?'lead':''}">${s.p}</p>`).join('')}
+    </article>
+
+    <div class="gridhead">
+      <h2>Edifícios no ${B.nome}</h2>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="filters">
+      <button class="chip on" data-f="">Todos</button>
+      <button class="chip" data-f="Em obras">Em obras</button>
+      <button class="chip" data-f="Pronto">Prontos</button>
+    </div>
+    <div class="grid" id="grid"></div>
+
+    <div class="band" id="contato">
+      <h2>Procura um apartamento no ${B.nome}?</h2>
+      <p>Me diga o que você busca — dormitórios, faixa de preço, se quer vista mar. Costumo ter opções que ainda não estão no site.</p>
+      <a class="btn" href="https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent('Olá Felipe! Procuro um apartamento no bairro '+B.nome+', em Capão da Canoa.')}" target="_blank">Falar no WhatsApp</a>
+    </div>
+  </div>`;
+
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); filtro = b.dataset.f; grid(B);
+  });
+  grid(B);
+}
+
+function grid(B){
+  const list = EDIF.filter(e => !filtro || e.situacao === filtro);
+  $('cnt').textContent = `${list.length} edifício${list.length!==1?'s':''}`;
+  $('grid').innerHTML = list.length ? list.map(e=>{
+    const obra = e.situacao!=='Pronto' ? ' obra' : '';
+    const feat = (e.caracteristicas||[])[0] ? `<span class="badge feat">${e.caracteristicas[0]}</span>` : '<span></span>';
+    const chips = (e.infraestrutura||[]).slice(0,3).map(x=>`<span>${x}</span>`).join('');
+    return `<a class="card" href="/edificio/${e.slug}">
+      <div class="thumb">
+        ${e.foto_capa ? `<img src="${e.foto_capa}" alt="${e.nome}">` : '<div class="ph">sem foto</div>'}
+        <div class="badges"><span class="badge sit${obra}">${e.situacao}</span>${feat}</div>
+      </div>
+      <div class="body">
+        <h3>${e.nome}</h3>
+        ${e.endereco ? `<div class="addr">${PIN}<span>${e.endereco}</span></div>` : ''}
+        ${e.descricao ? `<p class="desc">${e.descricao}</p>` : ''}
+        <div class="chips-mini">${chips}</div>
+        <div class="foot">
+          <span class="units">${e.unidades?`<b>${e.unidades}</b> unidades`:(e.dormitorios?e.dormitorios+' dorm.':'Consultar')}</span>
+          <span class="go">Ver edifício →</span>
+        </div>
+      </div></a>`;
+  }).join('')
+  : `<div class="empty">Nenhum edifício publicado ${filtro?`com esse filtro`:`no ${B.nome}`} ainda.<br>
+     Publique no painel para eles aparecerem aqui. <b>Fale comigo</b> se procura algo específico.</div>`;
+}
+
+carregar();
+</script>
+</body>
+</html>

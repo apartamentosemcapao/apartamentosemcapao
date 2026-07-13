@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /painel/
+Disallow: /admin
+
+Sitemap: https://apartamentosemcapao.com.br/sitemap.xml

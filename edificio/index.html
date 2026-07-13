@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pgTitle">Edifício — Capão da Canoa | ApartamentosEmCapão</title>
+<meta name="description" id="pgDesc" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#0f2b2e;--ink-soft:#365a5c;--sand:#f3ede3;--paper:#faf7f1;--foam:#e8ded0;--coral:#e2603f;--gold:#c69a52;
+--line:rgba(15,43,46,.14);--ok:#2e7d5b;--shadow:0 20px 50px -24px rgba(15,43,46,.35)}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;line-height:1.1;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:60;background:rgba(250,247,241,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{font-family:'Fraunces',serif;font-size:22px;font-weight:600;display:flex;align-items:center;gap:9px}.logo b{color:var(--coral)}
+.pin{width:11px;height:11px;border-radius:50% 50% 50% 0;background:var(--coral);transform:rotate(-45deg);display:inline-block}
+.nav-cta{background:var(--ink);color:var(--sand);padding:10px 20px;border-radius:100px;font-size:14px;transition:.2s}
+.nav-cta:hover{background:var(--coral)}
+.crumb{font-size:13px;color:var(--ink-soft);padding:20px 0 0}.crumb a:hover{color:var(--coral)}
+
+/* GALERIA */
+.gallery{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:430px;margin-top:16px}
+.gallery .g{border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(150deg,#a9c3bf,#2f5254);cursor:pointer}
+.gallery .g:first-child{grid-row:1/3}
+.gallery img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.gallery .g:hover img{transform:scale(1.04)}
+.gallery .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.5);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.gallery .more{position:absolute;inset:0;background:rgba(15,43,46,.62);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:1fr 350px;gap:44px;padding:36px 0 70px;align-items:start}
+.tagline{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tag{font-size:12px;font-weight:600;background:var(--sand);border:1px solid var(--line);padding:6px 13px;border-radius:100px}
+.tag.coral{background:var(--coral);color:#fff;border-color:transparent}
+h1.title{font-size:clamp(30px,4.4vw,44px);font-weight:400}
+.subloc{font-size:15px;color:var(--ink-soft);margin-top:8px;display:flex;align-items:center;gap:7px}
+.lead{font-size:17px;color:var(--ink-soft);margin:24px 0;padding-bottom:24px;border-bottom:1px solid var(--line);white-space:pre-line}
+h2.sec{font-size:23px;margin:34px 0 16px}
+.ficha{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fi{border:1px solid var(--line);border-radius:14px;padding:15px 17px}
+.fi .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.fi .v{font-family:'Fraunces',serif;font-size:18px;margin-top:3px}
+.infra{display:flex;flex-wrap:wrap;gap:9px}
+.infra span{font-size:14px;background:var(--sand);padding:9px 15px;border-radius:10px}
+
+/* IMÓVEIS À VENDA */
+.units{display:flex;flex-direction:column;gap:12px}
+.unit{display:grid;grid-template-columns:118px 1fr auto;gap:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;transition:.22s;align-items:center}
+.unit:hover{border-color:var(--coral);box-shadow:var(--shadow);transform:translateY(-2px)}
+.unit .foto{width:118px;height:100px;background:linear-gradient(150deg,#a9c3bf,#2f5254);position:relative}
+.unit .foto img{width:100%;height:100%;object-fit:cover}
+.unit .foto .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.5);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase}
+.unit .mid{padding:12px 0}
+.unit h3{font-size:17px;font-weight:600;font-family:'Inter';margin-bottom:5px}
+.unit .specs{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;color:var(--ink-soft)}
+.unit .specs b{color:var(--ink);font-weight:600}
+.unit .right{padding:12px 18px;text-align:right}
+.unit .price{font-family:'Fraunces',serif;font-size:22px}
+.unit .price small{display:block;font-family:'Inter';font-size:11px;color:var(--ink-soft);letter-spacing:.03em}
+.unit .st{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;display:inline-block;margin-top:5px}
+.st.disp{background:#e7f0ec;color:var(--ok)}
+.st.res{background:#fdf3e3;color:#c9820f}
+.unit .btn-un{margin-top:7px;background:var(--coral);color:#fff;border:0;padding:8px 15px;border-radius:9px;font-size:13px;font-weight:600}
+.semunit{border:1.5px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--ink-soft);font-size:14.5px}
+.semunit b{color:var(--coral)}
+
+/* SIDEBAR */
+.side{position:sticky;top:92px;border:1px solid var(--line);border-radius:18px;padding:24px;background:#fff;box-shadow:var(--shadow)}
+.side .from{font-size:13px;color:var(--ink-soft)}
+.side .big{font-family:'Fraunces',serif;font-size:29px;margin:2px 0 4px}
+.side .cnt{font-size:13px;color:var(--ink-soft);padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.btn{display:block;width:100%;text-align:center;padding:14px;border-radius:12px;font-weight:600;font-size:15px;margin-bottom:10px;border:0;transition:.2s}
+.btn.primary{background:var(--coral);color:#fff}.btn.primary:hover{background:#c94e2f}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}.btn.ghost:hover{border-color:var(--ink)}
+.broker{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:600}
+.broker .nm{font-size:14px;font-weight:600}.broker .rg{font-size:12px;color:var(--ink-soft)}
+
+/* FORM LEAD */
+.leadform{margin-top:14px;display:none}
+.leadform.show{display:block}
+.leadform input,.leadform textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;font-family:inherit;font-size:14px}
+.leadform input:focus,.leadform textarea:focus{outline:none;border-color:var(--coral)}
+.leadform textarea{min-height:70px;resize:vertical}
+
+/* LIGHTBOX */
+.lb{position:fixed;inset:0;background:rgba(15,43,46,.92);z-index:200;display:none;align-items:center;justify-content:center;padding:40px}
+.lb.show{display:flex}
+.lb img{max-width:92vw;max-height:88vh;border-radius:12px}
+.lb .x{position:absolute;top:24px;right:30px;background:none;border:0;color:#fff;font-size:36px;line-height:1}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);border:0;color:#fff;font-size:28px;width:48px;height:48px;border-radius:50%}
+.lb .prev{left:26px}.lb .next{right:26px}
+.lb .cont{position:absolute;bottom:26px;color:rgba(255,255,255,.8);font-size:13px}
+
+footer{background:var(--ink);color:var(--foam);padding:44px 0;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;opacity:.85}
+.loading{padding:80px;text-align:center;color:var(--ink-soft)}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;gap:28px}
+  .gallery{grid-template-columns:1fr 1fr;height:auto}
+  .gallery .g{aspect-ratio:3/2}.gallery .g:first-child{grid-row:auto;grid-column:1/3}
+  .side{position:static}.ficha{grid-template-columns:1fr}
+  .unit{grid-template-columns:1fr;gap:0}
+  .unit .foto{width:100%;height:150px}
+  .unit .mid,.unit .right{padding:14px 16px;text-align:left}
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+  <a class="logo" href="/"><span class="pin"></span>Apartamentos<b>emCapão</b></a>
+  <a class="nav-cta" href="#contato">Falar no WhatsApp</a>
+</nav></header>
+
+<div id="conteudo"><div class="loading">Carregando…</div></div>
+
+<div class="lb" id="lb">
+  <button class="x" onclick="fecharLb()">×</button>
+  <button class="nav prev" onclick="navLb(-1)">‹</button>
+  <img id="lbImg" src="">
+  <button class="nav next" onclick="navLb(1)">›</button>
+  <div class="cont" id="lbCont"></div>
+</div>
+
+<footer><div class="wrap">
+  <span>© 2026 ApartamentosEmCapão.com.br · CRECI-RS 72.386</span>
+  <span>Rede CondominiosNaPraia.com.br</span>
+</div></footer>
+
+<script>
+// ===== CONFIG — troque pelas suas credenciais =====
+const SUPABASE_URL  = CONFIG.SUPABASE_URL;
+const SUPABASE_ANON = CONFIG.SUPABASE_ANON;
+const WHATSAPP      = CONFIG.WHATSAPP;   // seu número
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const money = v => v ? 'R$ ' + Number(v).toLocaleString('pt-BR',{maximumFractionDigits:0}) : 'Sob consulta';
+const $ = id => document.getElementById(id);
+
+// slug da URL: /edificio/altavista  ou  ?slug=altavista
+const slug = new URLSearchParams(location.search).get('slug')
+          || location.pathname.split('/').filter(Boolean).pop();
+
+let FOTOS = [], LB_I = 0, EDIF = null;
+
+async function carregar(){
+  const { data: ed, error } = await sb.from('edificios')
+    .select('*').eq('slug', slug).eq('publicado', true).single();
+
+  if (error || !ed){
+    $('conteudo').innerHTML = `<div class="wrap"><div class="loading">
+      <h2 style="margin-bottom:10px">Edifício não encontrado</h2>
+      <p>Ele pode não estar publicado. <a href="/edificios" style="color:var(--coral);font-weight:600">Ver todos os edifícios →</a></p>
+    </div></div>`;
+    return;
+  }
+  EDIF = ed;
+
+  const [{ data: fotos }, { data: imoveis }] = await Promise.all([
+    sb.from('fotos').select('*').eq('edificio_id', ed.id).order('ordem'),
+    sb.from('imoveis').select('*').eq('edificio_id', ed.id)
+      .eq('publicado', true).neq('status','vendido').order('preco')
+  ]);
+  FOTOS = fotos || [];
+  render(ed, FOTOS, imoveis || []);
+}
+
+function render(e, fotos, imoveis){
+  // SEO
+  const bairro = e.bairro || 'Capão da Canoa';
+  document.title = e.meta_title || `Edifício ${e.nome} — ${bairro}, Capão da Canoa`;
+  $('pgDesc').content = e.meta_description || e.descricao || '';
+
+  // galeria (fachada primeiro)
+  const ordem = ['fachada','vista','lazer','apto','planta','obra','outros'];
+  const gal = [...fotos].sort((a,b)=> ordem.indexOf(a.tipo||'outros') - ordem.indexOf(b.tipo||'outros'));
+  const cells = [0,1,2,3,4].map(i=>{
+    const f = gal[i];
+    if (!f) return `<div class="g"><div class="ph">—</div></div>`;
+    const extra = (i===4 && gal.length>5) ? `<div class="more">+${gal.length-5} fotos</div>` : '';
+    return `<div class="g" onclick="abrirLb(${i})"><img src="${f.url}" alt="${e.nome}">${extra}</div>`;
+  }).join('');
+
+  // disponíveis
+  const disp = imoveis.filter(i=>i.status==='disponivel');
+  const precoMin = disp.length ? Math.min(...disp.filter(i=>i.preco).map(i=>i.preco)) : null;
+
+  const unidadesHTML = imoveis.length ? `<div class="units">${imoveis.map(i=>`
+    <div class="unit">
+      <div class="foto"><div class="ph">foto</div></div>
+      <div class="mid">
+        <h3>${i.titulo||'Apartamento'}</h3>
+        <div class="specs">
+          ${i.dormitorios?`<span><b>${i.dormitorios}</b> dorm.</span>`:''}
+          ${i.suites?`<span><b>${i.suites}</b> suíte${i.suites>1?'s':''}</span>`:''}
+          ${i.vagas?`<span><b>${i.vagas}</b> vaga${i.vagas>1?'s':''}</span>`:''}
+          ${i.area_privativa?`<span><b>${i.area_privativa}</b> m²</span>`:''}
+          ${i.apartamento?`<span>apto ${i.apartamento}</span>`:''}
+          ${i.frente_mar?'<span>🌊 Frente mar</span>':i.vista_mar?'<span>🌊 Vista mar</span>':''}
+          ${i.mobiliado?'<span>Mobiliado</span>':''}
+        </div>
+      </div>
+      <div class="right">
+        <div class="price">${i.status==='reservado'?'—':money(i.preco)}
+          ${i.condominio?`<small>cond. ${money(i.condominio)}</small>`:''}</div>
+        <span class="st ${i.status==='disponivel'?'disp':'res'}">${i.status==='disponivel'?'Disponível':'Reservado'}</span>
+        ${i.status==='disponivel'?`<button class="btn-un" onclick="zap('${(i.titulo||'').replace(/'/g,'')}')">Tenho interesse</button>`:''}
+      </div>
+    </div>`).join('')}</div>`
+  : `<div class="semunit">
+      Nenhuma unidade à venda cadastrada neste edifício no momento.<br>
+      <b>Fale comigo</b> — costumo ter opções que ainda não estão no site.
+    </div>`;
+
+  const ficha = [
+    ['Bairro', bairro],
+    ['Situação', e.situacao],
+    e.unidades ? ['Unidades', e.unidades] : null,
+    e.dormitorios ? ['Dormitórios', e.dormitorios] : null,
+    e.andares ? ['Andares', e.andares] : null,
+    e.construtora ? ['Construtora', e.construtora] : null,
+    e.ano_entrega ? ['Entrega', e.ano_entrega] : null
+  ].filter(Boolean).slice(0,6);
+
+  $('conteudo').innerHTML = `
+  <div class="wrap">
+    <div class="crumb"><a href="/">Início</a> › <a href="/edificios">Edifícios</a> ›
+      ${e.bairro?`<a href="/bairro/${e.bairro.toLowerCase().replace(/ /g,'-')}">${e.bairro}</a> › `:''}
+      <span>${e.nome}</span></div>
+    <div class="gallery">${cells}</div>
+  </div>
+  <div class="wrap"><div class="layout">
+    <div>
+      <div class="tagline">
+        <span class="tag coral">${e.situacao}</span>
+        ${(e.caracteristicas||[]).slice(0,3).map(t=>`<span class="tag">${t}</span>`).join('')}
+        ${e.dormitorios?`<span class="tag">${e.dormitorios} dorm.</span>`:''}
+      </div>
+      <h1 class="title">Edifício ${e.nome}</h1>
+      <div class="subloc">📍 ${e.endereco ? e.endereco+' · ' : ''}${bairro} · Capão da Canoa/RS</div>
+      <p class="lead">${e.descricao_longa || e.descricao || ''}</p>
+
+      <h2 class="sec">Imóveis à venda ${disp.length?`<span style="font-size:15px;color:var(--ink-soft);font-family:Inter">(${disp.length})</span>`:''}</h2>
+      ${unidadesHTML}
+
+      <h2 class="sec">Ficha técnica</h2>
+      <div class="ficha">${ficha.map(([k,v])=>
+        `<div class="fi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}</div>
+
+      ${(e.infraestrutura||[]).length ? `
+      <h2 class="sec">Infraestrutura</h2>
+      <div class="infra">${e.infraestrutura.map(i=>`<span>${i}</span>`).join('')}</div>` : ''}
+    </div>
+
+    <aside><div class="side" id="contato">
+      ${precoMin ? `<div class="from">A partir de</div><div class="big">${money(precoMin)}</div>`
+                 : `<div class="from">Situação</div><div class="big">${e.situacao}</div>`}
+      <div class="cnt">${disp.length? `${disp.length} unidade${disp.length>1?'s':''} disponíve${disp.length>1?'is':'l'}`
+                                    : 'Consulte disponibilidade'}</div>
+      <button class="btn primary" onclick="zap('')">Falar no WhatsApp</button>
+      <button class="btn ghost" onclick="document.getElementById('lead').classList.toggle('show')">Solicitar informações</button>
+
+      <div class="leadform" id="lead">
+        <input id="l_nome" placeholder="Seu nome">
+        <input id="l_fone" placeholder="WhatsApp">
+        <textarea id="l_msg" placeholder="Tenho interesse neste edifício…"></textarea>
+        <button class="btn primary" onclick="enviarLead()">Enviar</button>
+      </div>
+
+      <div class="broker">
+        <div class="avatar">FF</div>
+        <div><div class="nm">Felipe Fachinello</div><div class="rg">Corretor · CRECI-RS 72.386</div></div>
+      </div>
+    </div></aside>
+  </div></div>`;
+}
+
+// WhatsApp
+window.zap = (unidade) => {
+  const txt = encodeURIComponent(
+    `Olá Felipe! Tenho interesse no Edifício ${EDIF.nome}${unidade?` — ${unidade}`:''}. Pode me passar mais informações?`);
+  window.open(`https://wa.me/${WHATSAPP}?text=${txt}`, '_blank');
+};
+
+// Lead → grava no CRM
+window.enviarLead = async () => {
+  const nome = $('l_nome').value.trim(), telefone = $('l_fone').value.trim();
+  if (!nome || !telefone) return alert('Preencha nome e WhatsApp.');
+  const { error } = await sb.from('leads').insert({
+    nome, telefone, mensagem: $('l_msg').value.trim(),
+    edificio_id: EDIF.id, origem: `Página do edifício ${EDIF.nome}`
+  });
+  if (error) return alert('Erro ao enviar: ' + error.message);
+  $('lead').innerHTML = '<p style="color:var(--ok);font-weight:600;padding:8px 0">✓ Recebido! Entro em contato em breve.</p>';
+};
+
+// Lightbox
+window.abrirLb = i => { LB_I = i; mostrarLb(); $('lb').classList.add('show'); };
+window.fecharLb = () => $('lb').classList.remove('show');
+window.navLb = d => { LB_I = (LB_I + d + FOTOS.length) % FOTOS.length; mostrarLb(); };
+function mostrarLb(){
+  $('lbImg').src = FOTOS[LB_I].url;
+  $('lbCont').textContent = `${LB_I+1} / ${FOTOS.length}${FOTOS[LB_I].legenda?' · '+FOTOS[LB_I].legenda:''}`;
+}
+document.addEventListener('keydown', e => {
+  if (!$('lb').classList.contains('show')) return;
+  if (e.key === 'Escape') fecharLb();
+  if (e.key === 'ArrowLeft') navLb(-1);
+  if (e.key === 'ArrowRight') navLb(1);
+});
+
+carregar();
+</script>
+</body>
+</html>

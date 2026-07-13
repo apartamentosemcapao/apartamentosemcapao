@@ -1,0 +1,5 @@
+# Rotas amigáveis
+/edificio/*   /edificio/index.html   200
+/bairro/*     /bairro/index.html     200
+/edificios    /edificios.html        200
+/admin        /painel/index.html     200

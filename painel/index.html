@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM — ApartamentosEmCapão</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#0f2b2e;--ink-soft:#365a5c;--sand:#f3ede3;--paper:#faf7f1;--coral:#e2603f;--gold:#c69a52;
+--line:rgba(15,43,46,.14);--ok:#2e7d5b;--warn:#c9820f;--err:#c0392b;--shadow:0 12px 32px -18px rgba(15,43,46,.4)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;letter-spacing:-.01em}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+button{cursor:pointer}
+a{color:inherit}
+
+/* LOGIN */
+#login{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);z-index:200}
+.loginbox{background:var(--paper);padding:38px;border-radius:20px;width:min(400px,90vw);box-shadow:var(--shadow)}
+.loginbox .logo{font-family:'Fraunces',serif;font-size:24px;font-weight:600;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.loginbox .logo b{color:var(--coral)}
+.pin{width:11px;height:11px;border-radius:50% 50% 50% 0;background:var(--coral);transform:rotate(-45deg);display:inline-block}
+.loginbox p{color:var(--ink-soft);font-size:14px;margin-bottom:24px}
+.loginbox input{width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;margin-bottom:12px;background:#fff}
+.loginbox input:focus{outline:none;border-color:var(--coral)}
+.loginbox button{width:100%;padding:14px;background:var(--coral);color:#fff;border:0;border-radius:11px;font-weight:600}
+.loginerr{color:var(--err);font-size:13px;margin-top:10px;display:none}
+
+/* APP */
+#app{display:none;min-height:100vh;grid-template-columns:230px 1fr}
+aside{background:var(--ink);color:var(--sand);padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+aside .logo{font-family:'Fraunces',serif;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px;padding:0 8px 22px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:16px}
+aside .logo b{color:var(--coral)}
+.navitem{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;font-size:14.5px;font-weight:500;color:rgba(243,237,227,.75);border:0;background:none;width:100%;text-align:left;transition:.15s}
+.navitem:hover{background:rgba(255,255,255,.06);color:#fff}
+.navitem.on{background:var(--coral);color:#fff}
+.navitem .n{margin-left:auto;font-size:11px;background:rgba(255,255,255,.15);padding:2px 7px;border-radius:20px}
+aside .bottom{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:rgba(243,237,227,.6)}
+aside .bottom button{background:none;border:0;color:rgba(243,237,227,.8);font-size:13px;padding:8px 0;text-decoration:underline}
+
+main{padding:28px 32px;overflow-x:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:14px;flex-wrap:wrap}
+.head h1{font-size:29px}
+.head .sub{font-size:13.5px;color:var(--ink-soft);margin-top:2px}
+.btn{padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;border:0;transition:.15s}
+.btn.primary{background:var(--coral);color:#fff}.btn.primary:hover{background:#c94e2f}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn.danger{background:transparent;border:1px solid var(--err);color:var(--err)}
+
+/* CARDS DASH */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:26px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.stat b{font-family:'Fraunces',serif;font-size:30px;display:block;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--ink-soft)}
+.stat.accent b{color:var(--coral)}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:10px 14px}
+.search input{border:0;outline:none;width:100%;background:transparent}
+.search:focus-within{border-color:var(--coral)}
+select.f{background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:10px 14px;color:var(--ink)}
+
+/* TABELA */
+.tablewrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--sand);text-align:left;padding:12px 16px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;white-space:nowrap}
+td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:#fdfbf7}
+td .nm{font-weight:600}
+td .sub{font-size:12.5px;color:var(--ink-soft)}
+.pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;display:inline-block;white-space:nowrap}
+.pill.pronto{background:#e7f0ec;color:var(--ok)}
+.pill.obras{background:#fdeee9;color:var(--coral)}
+.pill.warn{background:#fdf3e3;color:var(--warn)}
+.pill.gray{background:var(--sand);color:var(--ink-soft)}
+.thumb{width:44px;height:44px;border-radius:8px;background:linear-gradient(150deg,#a9c3bf,#2f5254);object-fit:cover;flex-shrink:0}
+.rowflex{display:flex;align-items:center;gap:11px}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.pager{display:flex;justify-content:center;gap:6px;padding:16px}
+.pager button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;min-width:38px}
+.pager button.on{background:var(--ink);color:var(--sand);border-color:var(--ink)}
+.pager button:disabled{opacity:.35}
+.muted{color:var(--ink-soft);text-align:center;padding:50px;font-size:14px}
+
+/* SWITCH publicar/ocultar */
+.switch{position:relative;display:inline-block;width:42px;height:23px;cursor:pointer}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#c9cfcd;border-radius:23px;transition:.22s}
+.slider:before{content:"";position:absolute;height:17px;width:17px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.22s}
+.switch input:checked + .slider{background:var(--ok)}
+.switch input:checked + .slider:before{transform:translateX(19px)}
+.selbox{accent-color:var(--coral);width:16px;height:16px;cursor:pointer}
+#selAll{accent-color:var(--coral);width:16px;height:16px;cursor:pointer}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(15,43,46,.45);backdrop-filter:blur(3px);z-index:150;display:none;align-items:flex-start;justify-content:center;padding:34px 20px;overflow-y:auto}
+.modal.show{display:flex}
+.mbox{background:var(--paper);border-radius:18px;width:min(860px,100%);box-shadow:var(--shadow);animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);border-radius:18px 18px 0 0;z-index:2}
+.mhead h2{font-size:22px}
+.mhead .x{background:none;border:0;font-size:24px;color:var(--ink-soft);line-height:1}
+.mbody{padding:24px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tab{background:none;border:0;padding:10px 16px;font-size:14px;font-weight:600;color:var(--ink-soft);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--coral);border-bottom-color:var(--coral)}
+.pane{display:none}.pane.on{display:block}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.field input,.field select,.field textarea{padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--coral)}
+.field textarea{resize:vertical;min-height:82px}
+.field .hint{font-size:11.5px;color:var(--ink-soft)}
+.chkrow{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:7px 13px;font-size:13px}
+.chk input{accent-color:var(--coral)}
+.chk.on{border-color:var(--coral);background:#fdeee9}
+.mfoot{display:flex;justify-content:space-between;gap:10px;padding:18px 24px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--paper);border-radius:0 0 18px 18px}
+
+/* FOTOS */
+.catbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.flabel2{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.catchips{display:flex;gap:6px;flex-wrap:wrap}
+.catchip{font-size:13px;font-weight:500;color:var(--ink-soft);background:#fff;border:1.5px solid var(--line);padding:7px 13px;border-radius:100px;transition:.15s}
+.catchip:hover{border-color:var(--ink-soft);color:var(--ink)}
+.catchip.on{background:var(--coral);color:#fff;border-color:var(--coral)}
+.galsec{margin-top:22px}
+.galsec h4{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.galsec h4 span{background:var(--sand);color:var(--ink);padding:2px 8px;border-radius:20px;font-size:11px}
+.dropzone{border:2px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--ink-soft);background:#fff;transition:.2s}
+.dropzone.over{border-color:var(--coral);background:#fdeee9}
+.dropzone b{color:var(--coral)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:11px}
+.gitem{position:relative;border-radius:11px;overflow:hidden;aspect-ratio:4/3;border:1px solid var(--line);background:var(--sand)}
+.gitem.iscapa{border:2px solid var(--gold)}
+.gitem img{width:100%;height:100%;object-fit:cover}
+.gitem .del{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.92);border:0;border-radius:7px;width:26px;height:26px;font-size:15px;color:var(--err)}
+.gitem .cap{position:absolute;bottom:0;left:0;right:0;background:var(--gold);color:#fff;font-size:10.5px;font-weight:600;padding:4px 7px;text-align:center}
+.gitem .setcapa{position:absolute;bottom:0;left:0;right:0;background:rgba(15,43,46,.8);color:#fff;border:0;font-size:10.5px;padding:5px;opacity:0;transition:.18s}
+.gitem:hover .setcapa{opacity:1}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:var(--sand);padding:13px 20px;border-radius:11px;font-size:14px;box-shadow:var(--shadow);z-index:300;transform:translateY(80px);opacity:0;transition:.28s}
+#toast.show{transform:none;opacity:1}
+#toast.err{background:var(--err)}
+
+@media(max-width:900px){
+  #app{grid-template-columns:1fr}
+  aside{position:static;height:auto;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;padding:12px}
+  aside .logo,aside .bottom{display:none}
+  .navitem{width:auto;white-space:nowrap}
+  main{padding:20px 16px}
+  .formgrid{grid-template-columns:1fr}
+  th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="loginbox">
+    <div class="logo"><span class="pin"></span>Apartamentos<b>emCapão</b></div>
+    <p>Painel do corretor — acesso restrito.</p>
+    <input type="email" id="email" placeholder="E-mail" autocomplete="username">
+    <input type="password" id="senha" placeholder="Senha" autocomplete="current-password">
+    <button id="btnLogin">Entrar</button>
+    <div class="loginerr" id="loginerr"></div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <aside>
+    <div class="logo"><span class="pin"></span>Apartamentos<b>emCapão</b></div>
+    <button class="navitem on" data-view="dash">📊 Dashboard</button>
+    <button class="navitem" data-view="edificios">🏢 Edifícios <span class="n" id="nEd">0</span></button>
+    <button class="navitem" data-view="imoveis">🔑 Imóveis <span class="n" id="nIm">0</span></button>
+    <button class="navitem" data-view="leads">💬 Leads <span class="n" id="nLd">0</span></button>
+    <div class="bottom">
+      <div id="userEmail" style="margin-bottom:4px"></div>
+      <button id="btnLogout">Sair</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="v-dash">
+      <div class="head"><div><h1>Dashboard</h1><div class="sub">Visão geral do portal</div></div></div>
+      <div class="stats" id="dashStats"></div>
+      <div class="head" style="margin-top:8px"><div><h2 style="font-size:20px">Leads recentes</h2></div></div>
+      <div class="tablewrap"><table><thead><tr><th>Contato</th><th>Interesse</th><th>Status</th><th>Data</th></tr></thead>
+      <tbody id="dashLeads"></tbody></table></div>
+    </section>
+
+    <!-- EDIFÍCIOS -->
+    <section id="v-edificios" style="display:none">
+      <div class="head">
+        <div><h1>Edifícios</h1><div class="sub" id="edSub">—</div></div>
+        <button class="btn primary" id="btnNovoEd">+ Novo edifício</button>
+      </div>
+      <div class="toolbar">
+        <div class="search">🔍<input id="edBusca" placeholder="Buscar por nome ou endereço…"></div>
+        <select class="f" id="edBairro"><option value="">Todos os bairros</option></select>
+        <select class="f" id="edSit"><option value="">Todas as situações</option><option>Pronto</option><option>Em obras</option><option>Lançamento</option></select>
+        <select class="f" id="edFalta"><option value="">Tudo</option><option value="sem_bairro">Sem bairro</option><option value="sem_foto">Sem foto</option><option value="sem_desc">Sem descrição</option></select>
+        <select class="f" id="edPub"><option value="">Publicados e ocultos</option><option value="sim">✓ No ar</option><option value="nao">Ocultos</option><option value="destaque">★ Em destaque</option></select>
+      </div>
+      <div class="toolbar" id="loteBar" style="display:none;background:#fdeee9;border:1px solid var(--coral);border-radius:11px;padding:10px 14px;align-items:center">
+        <b id="loteCount" style="font-size:14px">0 selecionados</b>
+        <button class="btn ghost sm" onclick="lote(true)">Publicar no site</button>
+        <button class="btn ghost sm" onclick="lote(false)">Tirar do ar</button>
+        <button class="btn ghost sm" onclick="loteDestaque()">★ Destacar</button>
+        <button class="btn ghost sm" onclick="limparSel()">Cancelar</button>
+      </div>
+      <div class="tablewrap">
+        <table><thead><tr>
+          <th style="width:34px"><input type="checkbox" id="selAll" title="Selecionar todos da página"></th>
+          <th>Edifício</th><th>Endereço</th><th>Bairro</th><th>Situação</th>
+          <th style="text-align:center">No site</th><th></th></tr></thead>
+        <tbody id="edTable"></tbody></table>
+        <div class="pager" id="edPager"></div>
+      </div>
+    </section>
+
+    <!-- IMÓVEIS -->
+    <section id="v-imoveis" style="display:none">
+      <div class="head">
+        <div><h1>Imóveis à venda</h1><div class="sub" id="imSub">—</div></div>
+        <button class="btn primary" id="btnNovoIm">+ Novo imóvel</button>
+      </div>
+      <div class="toolbar">
+        <div class="search">🔍<input id="imBusca" placeholder="Buscar por código, título ou edifício…"></div>
+        <select class="f" id="imStatus"><option value="">Todos os status</option><option value="disponivel">Disponível</option><option value="reservado">Reservado</option><option value="vendido">Vendido</option></select>
+      </div>
+      <div class="tablewrap">
+        <table><thead><tr><th>Imóvel</th><th>Edifício</th><th>Dorm.</th><th>Área</th><th>Preço</th><th>Status</th><th></th></tr></thead>
+        <tbody id="imTable"></tbody></table>
+        <div class="pager" id="imPager"></div>
+      </div>
+    </section>
+
+    <!-- LEADS -->
+    <section id="v-leads" style="display:none">
+      <div class="head"><div><h1>Leads</h1><div class="sub" id="ldSub">—</div></div></div>
+      <div class="toolbar">
+        <select class="f" id="ldStatus"><option value="">Todos</option><option value="novo">Novo</option>
+        <option value="em_contato">Em contato</option><option value="visita">Visita</option>
+        <option value="proposta">Proposta</option><option value="fechado">Fechado</option><option value="perdido">Perdido</option></select>
+      </div>
+      <div class="tablewrap">
+        <table><thead><tr><th>Contato</th><th>Mensagem</th><th>Interesse</th><th>Status</th><th>Data</th></tr></thead>
+        <tbody id="ldTable"></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= MODAL EDIFÍCIO ================= -->
+<div class="modal" id="modalEd">
+  <div class="mbox">
+    <div class="mhead"><h2 id="edModalTitle">Editar edifício</h2><button class="x" data-close>×</button></div>
+    <div class="mbody">
+      <div class="tabs">
+        <button class="tab on" data-pane="dados">Dados</button>
+        <button class="tab" data-pane="conteudo">Conteúdo & SEO</button>
+        <button class="tab" data-pane="fotos">Fotos</button>
+      </div>
+
+      <div class="pane on" id="pane-dados">
+        <div class="formgrid">
+          <div class="field"><label>Nome do edifício *</label><input id="f_nome"></div>
+          <div class="field"><label>Slug (URL)</label><input id="f_slug"><div class="hint">/edificio/<span id="slugPrev">—</span></div></div>
+          <div class="field"><label>Rua</label><input id="f_rua"></div>
+          <div class="field"><label>Número</label><input id="f_numero"></div>
+          <div class="field"><label>Bairro</label><select id="f_bairro"><option value="">— definir —</option>
+            <option>Navegantes</option><option>Centro</option><option>Zona Nova</option>
+            <option>Araçá</option><option>Guarani</option><option>Capão Novo</option></select></div>
+          <div class="field"><label>Situação</label><select id="f_situacao"><option>Pronto</option><option>Em obras</option><option>Lançamento</option></select></div>
+          <div class="field"><label>Total de unidades</label><input type="number" id="f_unidades"></div>
+          <div class="field"><label>Dormitórios</label><input id="f_dorm" placeholder="ex: 1 a 3"></div>
+          <div class="field"><label>Andares</label><input type="number" id="f_andares"></div>
+          <div class="field"><label>Ano de entrega</label><input type="number" id="f_ano" placeholder="ex: 2027"></div>
+          <div class="field"><label>Construtora</label><input id="f_construtora"></div>
+          <div class="field"><label>CEP</label><input id="f_cep"></div>
+          <div class="field full"><label>Infraestrutura</label>
+            <div class="chkrow" id="f_infra"></div>
+          </div>
+          <div class="field full"><label>Características</label>
+            <div class="chkrow" id="f_carac"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-conteudo">
+        <div class="formgrid">
+          <div class="field full"><label>Descrição curta (aparece no card)</label>
+            <textarea id="f_desc" placeholder="Uma ou duas frases sobre o edifício."></textarea></div>
+          <div class="field full"><label>Descrição longa (página do edifício)</label>
+            <textarea id="f_desc_longa" style="min-height:140px" placeholder="Texto completo, com localização, diferenciais, infraestrutura. Escreva com suas palavras — conteúdo original ranqueia melhor."></textarea></div>
+          <div class="field full"><label>Meta title (SEO)</label><input id="f_metatitle" maxlength="65">
+            <div class="hint"><span id="mtLen">0</span>/65 caracteres</div></div>
+          <div class="field full"><label>Meta description (SEO)</label><textarea id="f_metadesc" maxlength="160" style="min-height:60px"></textarea>
+            <div class="hint"><span id="mdLen">0</span>/160 caracteres</div></div>
+          <div class="field"><label>Publicado no site</label><select id="f_publicado"><option value="true">Sim</option><option value="false">Não</option></select></div>
+          <div class="field"><label>Destaque na home</label><select id="f_destaque"><option value="false">Não</option><option value="true">Sim</option></select></div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-fotos">
+        <div class="catbar">
+          <span class="flabel2">Enviar como:</span>
+          <div class="catchips" id="catChips"></div>
+        </div>
+        <div class="dropzone" id="drop">
+          <p>Arraste as fotos de <b id="catAtualLabel">Fachada</b> aqui ou <b>clique para selecionar</b></p>
+          <p style="font-size:12px;margin-top:6px">JPG, PNG ou WebP · pode enviar várias de uma vez</p>
+          <input type="file" id="fileInput" multiple accept="image/*" hidden>
+        </div>
+        <div id="galSecoes"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn danger" id="btnExcluirEd">Excluir edifício</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn ghost" data-close>Cancelar</button>
+        <button class="btn primary" id="btnSalvarEd">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL IMÓVEL ================= -->
+<div class="modal" id="modalIm">
+  <div class="mbox" style="width:min(720px,100%)">
+    <div class="mhead"><h2 id="imModalTitle">Novo imóvel</h2><button class="x" data-close>×</button></div>
+    <div class="mbody">
+      <div class="formgrid">
+        <div class="field"><label>Código</label><input id="i_codigo" placeholder="ex: AP-1042"></div>
+        <div class="field"><label>Edifício</label><select id="i_edificio"><option value="">— selecione —</option></select></div>
+        <div class="field full"><label>Título do anúncio *</label><input id="i_titulo" placeholder="ex: Apartamento 3 dormitórios frente mar"></div>
+        <div class="field"><label>Apartamento / andar</label><input id="i_apto" placeholder="ex: 802"></div>
+        <div class="field"><label>Finalidade</label><select id="i_final"><option value="venda">Venda</option><option value="aluguel">Aluguel</option><option value="temporada">Temporada</option></select></div>
+        <div class="field"><label>Dormitórios</label><input type="number" id="i_dorm"></div>
+        <div class="field"><label>Suítes</label><input type="number" id="i_suites"></div>
+        <div class="field"><label>Vagas</label><input type="number" id="i_vagas"></div>
+        <div class="field"><label>Área privativa (m²)</label><input type="number" step="0.01" id="i_area"></div>
+        <div class="field"><label>Preço (R$)</label><input type="number" step="0.01" id="i_preco"></div>
+        <div class="field"><label>Condomínio (R$)</label><input type="number" step="0.01" id="i_cond"></div>
+        <div class="field full"><label>Características</label>
+          <div class="chkrow">
+            <label class="chk"><input type="checkbox" id="i_frente"> Frente mar</label>
+            <label class="chk"><input type="checkbox" id="i_vista"> Vista mar</label>
+            <label class="chk"><input type="checkbox" id="i_mob"> Mobiliado</label>
+            <label class="chk"><input type="checkbox" id="i_permuta"> Aceita permuta</label>
+          </div>
+        </div>
+        <div class="field full"><label>Descrição</label><textarea id="i_desc"></textarea></div>
+        <div class="field"><label>Status</label><select id="i_status"><option value="disponivel">Disponível</option><option value="reservado">Reservado</option><option value="vendido">Vendido</option></select></div>
+        <div class="field"><label>Publicado</label><select id="i_pub"><option value="true">Sim</option><option value="false">Não</option></select></div>
+        <div class="field"><label>Proprietário</label><input id="i_prop"></div>
+        <div class="field"><label>Telefone do proprietário</label><input id="i_propfone"></div>
+        <div class="field full" style="margin-top:8px;padding-top:16px;border-top:1px solid var(--line)">
+          <label>Fotos do imóvel</label>
+          <div class="dropzone" id="dropIm" style="padding:22px">
+            <p>Arraste as fotos do imóvel ou <b>clique para selecionar</b></p>
+            <p style="font-size:12px;margin-top:5px">Salve o imóvel primeiro para poder enviar fotos</p>
+            <input type="file" id="fileIm" multiple accept="image/*" hidden>
+          </div>
+          <div class="gal" id="galIm" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn danger" id="btnExcluirIm">Excluir</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn ghost" data-close>Cancelar</button>
+        <button class="btn primary" id="btnSalvarIm">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===================== CONFIG =====================
+// >>> TROQUE PELAS SUAS CREDENCIAIS DO SUPABASE <<<
+const SUPABASE_URL  = CONFIG.SUPABASE_URL;
+const SUPABASE_ANON = CONFIG.SUPABASE_ANON;
+const BUCKET = CONFIG.BUCKET;
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const INFRA_OPCOES = ['Piscina','Piscina aquecida','Rooftop','Academia','Salão de festas','Espaço gourmet',
+  'Churrasqueira','Playground','Espaço kids','Brinquedoteca','Sala de jogos','Sauna','Espaço pet',
+  'Elevador','Portaria 24h','Gás central','Salão de festas 2','Lavanderia','Bicicletário','Coworking'];
+const CARAC_OPCOES = ['Frente mar','Vista mar','Alto padrão','Mobiliado','Pet friendly','Financiável','Lançamento'];
+
+const PER = 20;
+let EDIFICIOS = [], IMOVEIS = [], LEADS = [];
+let edPage = 1, imPage = 1;
+let edAtual = null, imAtual = null;
+
+// ===================== HELPERS =====================
+const $ = id => document.getElementById(id);
+const money = v => v ? 'R$ ' + Number(v).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0}) : '—';
+const norm = s => (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const slugify = s => norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const dt = s => s ? new Date(s).toLocaleDateString('pt-BR') : '—';
+
+function toast(msg, err=false){
+  const t = $('toast'); t.textContent = msg; t.className = err ? 'show err' : 'show';
+  setTimeout(()=>t.className='', 3200);
+}
+
+// ===================== AUTH =====================
+$('btnLogin').onclick = async () => {
+  const email = $('email').value.trim(), password = $('senha').value;
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) { $('loginerr').style.display='block'; $('loginerr').textContent = 'Login inválido: ' + error.message; return; }
+  boot();
+};
+$('senha').addEventListener('keydown', e => { if(e.key==='Enter') $('btnLogin').click(); });
+$('btnLogout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return;
+  $('login').style.display = 'none';
+  $('app').style.display = 'grid';
+  $('userEmail').textContent = session.user.email;
+  await carregarTudo();
+}
+
+// ===================== CARGA =====================
+async function carregarTudo(){
+  const [ed, im, ld] = await Promise.all([
+    sb.from('edificios').select('*').order('nome'),
+    sb.from('imoveis').select('*, edificios(nome)').order('criado_em',{ascending:false}),
+    sb.from('leads').select('*, edificios(nome)').order('criado_em',{ascending:false}).limit(200)
+  ]);
+  if (ed.error) return toast('Erro ao carregar edifícios: '+ed.error.message, true);
+  EDIFICIOS = ed.data || [];
+  IMOVEIS   = im.data || [];
+  LEADS     = ld.data || [];
+
+  $('nEd').textContent = EDIFICIOS.length;
+  $('nIm').textContent = IMOVEIS.length;
+  $('nLd').textContent = LEADS.filter(l=>l.status==='novo').length;
+
+  // popular selects
+  const bairros = [...new Set(EDIFICIOS.map(e=>e.bairro).filter(Boolean))].sort();
+  $('edBairro').innerHTML = '<option value="">Todos os bairros</option>' + bairros.map(b=>`<option>${b}</option>`).join('');
+  $('i_edificio').innerHTML = '<option value="">— selecione —</option>' +
+    EDIFICIOS.map(e=>`<option value="${e.id}">${e.nome}${e.bairro?' · '+e.bairro:''}</option>`).join('');
+
+  renderDash(); renderEd(); renderIm(); renderLd();
+}
+
+// ===================== NAV =====================
+document.querySelectorAll('.navitem').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  ['dash','edificios','imoveis','leads'].forEach(v => $('v-'+v).style.display = 'none');
+  $('v-'+b.dataset.view).style.display = 'block';
+});
+
+// ===================== DASHBOARD =====================
+function renderDash(){
+  const semBairro = EDIFICIOS.filter(e=>!e.bairro).length;
+  const semFoto   = EDIFICIOS.filter(e=>!e.foto_capa).length;
+  const totalUn   = EDIFICIOS.reduce((a,e)=>a+(e.unidades||0),0);
+  const obras     = EDIFICIOS.filter(e=>e.situacao!=='Pronto').length;
+  const disp      = IMOVEIS.filter(i=>i.status==='disponivel').length;
+  const novos     = LEADS.filter(l=>l.status==='novo').length;
+  const noAr = EDIFICIOS.filter(e=>e.publicado).length;
+  $('dashStats').innerHTML = `
+    <div class="stat"><b>${EDIFICIOS.length}</b><span>Edifícios cadastrados</span></div>
+    <div class="stat accent"><b>${noAr}</b><span>No ar (visíveis no site)</span></div>
+    <div class="stat"><b>${EDIFICIOS.length-noAr}</b><span>Ocultos do site</span></div>
+    <div class="stat"><b>${totalUn.toLocaleString('pt-BR')}</b><span>Unidades mapeadas</span></div>
+    <div class="stat"><b>${obras}</b><span>Em obras / lançamentos</span></div>
+    <div class="stat accent"><b>${disp}</b><span>Imóveis à venda</span></div>
+    <div class="stat accent"><b>${novos}</b><span>Leads novos</span></div>
+    <div class="stat"><b>${semBairro}</b><span>Sem bairro (a completar)</span></div>
+    <div class="stat"><b>${semFoto}</b><span>Sem foto (a completar)</span></div>`;
+  $('dashLeads').innerHTML = LEADS.slice(0,6).map(l=>`<tr>
+    <td><div class="nm">${l.nome||'—'}</div><div class="sub">${l.telefone||l.email||''}</div></td>
+    <td>${l.edificios?.nome || l.origem || '—'}</td>
+    <td><span class="pill ${l.status==='novo'?'obras':'gray'}">${l.status}</span></td>
+    <td>${dt(l.criado_em)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum lead ainda.</td></tr>';
+}
+
+// ===================== EDIFÍCIOS =====================
+let SEL = new Set();
+
+function edFiltrados(){
+  const q = norm($('edBusca').value), b = $('edBairro').value, s = $('edSit').value,
+        f = $('edFalta').value, p = $('edPub').value;
+  return EDIFICIOS.filter(e=>{
+    if (b && e.bairro !== b) return false;
+    if (s && e.situacao !== s) return false;
+    if (f==='sem_bairro' && e.bairro) return false;
+    if (f==='sem_foto'   && e.foto_capa) return false;
+    if (f==='sem_desc'   && e.descricao) return false;
+    if (p==='sim'      && !e.publicado) return false;
+    if (p==='nao'      &&  e.publicado) return false;
+    if (p==='destaque' && !e.destaque)  return false;
+    if (q && !norm(e.nome+' '+(e.endereco||'')+' '+(e.bairro||'')).includes(q)) return false;
+    return true;
+  });
+}
+
+// pronto para publicar? (tem o mínimo pro site não ficar feio)
+function pronto(e){ return !!(e.bairro && e.descricao && e.foto_capa); }
+
+function renderEd(){
+  const list = edFiltrados();
+  const pages = Math.max(1, Math.ceil(list.length/PER));
+  if (edPage > pages) edPage = 1;
+  const noAr = EDIFICIOS.filter(e=>e.publicado).length;
+  $('edSub').innerHTML = `${list.length} de ${EDIFICIOS.length} edifícios · <b style="color:var(--ok)">${noAr} no ar</b> · ${EDIFICIOS.length-noAr} ocultos`;
+  const slice = list.slice((edPage-1)*PER, edPage*PER);
+
+  $('edTable').innerHTML = slice.map(e=>`<tr>
+    <td><input type="checkbox" class="selbox" value="${e.id}" ${SEL.has(e.id)?'checked':''}
+        onchange="toggleSel('${e.id}',this.checked)"></td>
+    <td><div class="rowflex">
+      ${e.foto_capa ? `<img class="thumb" src="${e.foto_capa}">` : '<div class="thumb"></div>'}
+      <div><div class="nm">${e.nome} ${e.destaque?'<span title="Em destaque na home" style="color:var(--gold)">★</span>':''}</div>
+      <div class="sub">${e.unidades? e.unidades+' un.' : ''}${e.dormitorios? ' · '+e.dormitorios+' dorm.' : ''}
+      ${!e.descricao?' · <span style="color:#c9820f">sem descrição</span>':''}${!e.foto_capa?' · <span style="color:#c9820f">sem foto</span>':''}</div></div>
+    </div></td>
+    <td>${e.endereco || '<span class="sub">—</span>'}</td>
+    <td>${e.bairro ? e.bairro : '<span class="pill warn">definir</span>'}</td>
+    <td><span class="pill ${e.situacao==='Pronto'?'pronto':'obras'}">${e.situacao}</span></td>
+    <td style="text-align:center">
+      <label class="switch" title="${e.publicado?'No ar — clique para ocultar':'Oculto — clique para publicar'}">
+        <input type="checkbox" ${e.publicado?'checked':''} onchange="togglePub('${e.id}',this.checked)">
+        <span class="slider"></span>
+      </label>
+      ${!e.publicado && !pronto(e) ? '<div class="sub" style="font-size:10.5px;color:#c9820f;margin-top:2px">incompleto</div>':''}
+    </td>
+    <td><div class="acts"><button class="btn ghost sm" onclick="abrirEd('${e.id}')">Editar</button></div></td>
+  </tr>`).join('') || '<tr><td colspan="7" class="muted">Nenhum edifício encontrado.</td></tr>';
+
+  $('selAll').checked = false;
+  atualizaLoteBar();
+
+  let ph = `<button ${edPage===1?'disabled':''} onclick="edPage--;renderEd()">‹</button>`;
+  for(let i=1;i<=pages;i++){ if(i===1||i===pages||Math.abs(i-edPage)<=2)
+    ph += `<button class="${i===edPage?'on':''}" onclick="edPage=${i};renderEd()">${i}</button>`; }
+  ph += `<button ${edPage===pages?'disabled':''} onclick="edPage++;renderEd()">›</button>`;
+  $('edPager').innerHTML = pages>1 ? ph : '';
+}
+
+// --- publicar/ocultar direto na lista ---
+window.togglePub = async (id, valor) => {
+  const e = EDIFICIOS.find(x=>x.id===id);
+  if (valor && !pronto(e)){
+    const faltam = [!e.bairro&&'bairro', !e.descricao&&'descrição', !e.foto_capa&&'foto'].filter(Boolean).join(', ');
+    if(!confirm(`"${e.nome}" ainda está sem ${faltam}.\n\nPublicar mesmo assim? Páginas incompletas prejudicam o SEO.`)){
+      renderEd(); return;
+    }
+  }
+  const { error } = await sb.from('edificios').update({ publicado: valor }).eq('id', id);
+  if (error) { toast('Erro: '+error.message, true); return renderEd(); }
+  e.publicado = valor;
+  toast(valor ? `"${e.nome}" está no ar.` : `"${e.nome}" saiu do site.`);
+  renderEd(); renderDash();
+};
+
+// --- seleção múltipla ---
+window.toggleSel = (id, on) => { on ? SEL.add(id) : SEL.delete(id); atualizaLoteBar(); };
+window.limparSel = () => { SEL.clear(); renderEd(); };
+function atualizaLoteBar(){
+  $('loteBar').style.display = SEL.size ? 'flex' : 'none';
+  $('loteCount').textContent = `${SEL.size} selecionado${SEL.size!==1?'s':''}`;
+}
+$('selAll').onchange = e => {
+  document.querySelectorAll('.selbox').forEach(cb => {
+    cb.checked = e.target.checked;
+    e.target.checked ? SEL.add(cb.value) : SEL.delete(cb.value);
+  });
+  atualizaLoteBar();
+};
+window.lote = async (valor) => {
+  const ids = [...SEL];
+  if(!ids.length) return;
+  if(!confirm(`${valor?'Publicar':'Tirar do ar'} ${ids.length} edifício(s)?`)) return;
+  const { error } = await sb.from('edificios').update({ publicado: valor }).in('id', ids);
+  if(error) return toast('Erro: '+error.message, true);
+  ids.forEach(id => { const e = EDIFICIOS.find(x=>x.id===id); if(e) e.publicado = valor; });
+  toast(`${ids.length} edifício(s) ${valor?'publicado(s)':'ocultado(s)'}.`);
+  SEL.clear(); renderEd(); renderDash();
+};
+window.loteDestaque = async () => {
+  const ids = [...SEL];
+  if(!ids.length) return;
+  const { error } = await sb.from('edificios').update({ destaque: true, publicado: true }).in('id', ids);
+  if(error) return toast('Erro: '+error.message, true);
+  ids.forEach(id => { const e = EDIFICIOS.find(x=>x.id===id); if(e){ e.destaque = true; e.publicado = true; } });
+  toast(`${ids.length} edifício(s) em destaque na home.`);
+  SEL.clear(); renderEd(); renderDash();
+};
+['edBusca','edBairro','edSit','edFalta','edPub'].forEach(id=> $(id).oninput = $(id).onchange = ()=>{edPage=1;SEL.clear();renderEd();});
+
+// --- modal edifício ---
+function chkHTML(container, opcoes, marcados){
+  $(container).innerHTML = opcoes.map(o=>`
+    <label class="chk ${marcados.includes(o)?'on':''}">
+      <input type="checkbox" value="${o}" ${marcados.includes(o)?'checked':''}
+        onchange="this.parentElement.classList.toggle('on',this.checked)"> ${o}
+    </label>`).join('');
+}
+function lerChk(container){
+  return [...$(container).querySelectorAll('input:checked')].map(i=>i.value);
+}
+
+window.abrirEd = (id) => {
+  edAtual = EDIFICIOS.find(e=>e.id===id) || null;
+  const e = edAtual || {};
+  $('edModalTitle').textContent = edAtual ? 'Editar: ' + e.nome : 'Novo edifício';
+  $('f_nome').value=e.nome||''; $('f_slug').value=e.slug||'';
+  $('f_rua').value=e.rua||''; $('f_numero').value=e.numero||'';
+  $('f_bairro').value=e.bairro||''; $('f_situacao').value=e.situacao||'Pronto';
+  $('f_unidades').value=e.unidades||''; $('f_dorm').value=e.dormitorios||'';
+  $('f_andares').value=e.andares||''; $('f_ano').value=e.ano_entrega||'';
+  $('f_construtora').value=e.construtora||''; $('f_cep').value=e.cep||'';
+  $('f_desc').value=e.descricao||''; $('f_desc_longa').value=e.descricao_longa||'';
+  $('f_metatitle').value=e.meta_title||''; $('f_metadesc').value=e.meta_description||'';
+  $('f_publicado').value=String(e.publicado ?? true); $('f_destaque').value=String(e.destaque ?? false);
+  $('slugPrev').textContent = e.slug||'—';
+  $('mtLen').textContent=(e.meta_title||'').length; $('mdLen').textContent=(e.meta_description||'').length;
+  chkHTML('f_infra', INFRA_OPCOES, e.infraestrutura||[]);
+  chkHTML('f_carac', CARAC_OPCOES, e.caracteristicas||[]);
+  $('btnExcluirEd').style.display = edAtual ? 'block':'none';
+  document.querySelectorAll('#modalEd .tab').forEach((t,i)=>t.classList.toggle('on',i===0));
+  document.querySelectorAll('#modalEd .pane').forEach((p,i)=>p.classList.toggle('on',i===0));
+  $('modalEd').classList.add('show');
+  montarCatChips();
+  if (edAtual) carregarFotos(e.id);
+  else $('galSecoes').innerHTML = '<p class="muted" style="padding:24px">Salve o edifício primeiro para poder enviar fotos.</p>';
+};
+$('btnNovoEd').onclick = ()=> abrirEd(null);
+$('f_nome').oninput = e => { if(!edAtual){ $('f_slug').value = slugify(e.target.value); $('slugPrev').textContent=$('f_slug').value; } };
+$('f_slug').oninput = e => $('slugPrev').textContent = e.target.value||'—';
+$('f_metatitle').oninput = e => $('mtLen').textContent = e.target.value.length;
+$('f_metadesc').oninput  = e => $('mdLen').textContent = e.target.value.length;
+
+document.querySelectorAll('#modalEd .tab').forEach(t => t.onclick = ()=>{
+  document.querySelectorAll('#modalEd .tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('#modalEd .pane').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); $('pane-'+t.dataset.pane).classList.add('on');
+});
+
+$('btnSalvarEd').onclick = async () => {
+  const nome = $('f_nome').value.trim();
+  if(!nome) return toast('O nome é obrigatório.', true);
+  const payload = {
+    nome, slug: $('f_slug').value.trim() || slugify(nome),
+    rua: $('f_rua').value.trim()||null, numero: $('f_numero').value.trim()||null,
+    bairro: $('f_bairro').value||null, situacao: $('f_situacao').value,
+    unidades: parseInt($('f_unidades').value)||0,
+    dormitorios: $('f_dorm').value.trim()||null,
+    andares: parseInt($('f_andares').value)||null,
+    ano_entrega: parseInt($('f_ano').value)||null,
+    construtora: $('f_construtora').value.trim()||null,
+    cep: $('f_cep').value.trim()||null,
+    descricao: $('f_desc').value.trim()||null,
+    descricao_longa: $('f_desc_longa').value.trim()||null,
+    meta_title: $('f_metatitle').value.trim()||null,
+    meta_description: $('f_metadesc').value.trim()||null,
+    publicado: $('f_publicado').value==='true',
+    destaque: $('f_destaque').value==='true',
+    infraestrutura: lerChk('f_infra'),
+    caracteristicas: lerChk('f_carac')
+  };
+  const res = edAtual
+    ? await sb.from('edificios').update(payload).eq('id', edAtual.id)
+    : await sb.from('edificios').insert(payload);
+  if (res.error) return toast('Erro: '+res.error.message, true);
+  toast(edAtual ? 'Edifício atualizado.' : 'Edifício criado.');
+  $('modalEd').classList.remove('show');
+  await carregarTudo();
+};
+
+$('btnExcluirEd').onclick = async () => {
+  if(!edAtual) return;
+  if(!confirm(`Excluir "${edAtual.nome}"? Esta ação não pode ser desfeita.`)) return;
+  const { error } = await sb.from('edificios').delete().eq('id', edAtual.id);
+  if(error) return toast('Erro: '+error.message, true);
+  toast('Edifício excluído.');
+  $('modalEd').classList.remove('show');
+  await carregarTudo();
+};
+
+// --- fotos por categoria ---
+const CATEGORIAS = [
+  {id:'fachada',  label:'Fachada'},
+  {id:'lazer',    label:'Infraestrutura / Lazer'},
+  {id:'apto',     label:'Apartamento decorado'},
+  {id:'planta',   label:'Plantas'},
+  {id:'vista',    label:'Vista'},
+  {id:'obra',     label:'Andamento da obra'},
+  {id:'outros',   label:'Outros'}
+];
+let catAtual = 'fachada';
+
+function montarCatChips(){
+  $('catChips').innerHTML = CATEGORIAS.map(c=>
+    `<button class="catchip ${c.id===catAtual?'on':''}" data-cat="${c.id}">${c.label}</button>`).join('');
+  document.querySelectorAll('.catchip').forEach(b => b.onclick = () => {
+    catAtual = b.dataset.cat;
+    document.querySelectorAll('.catchip').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    $('catAtualLabel').textContent = CATEGORIAS.find(c=>c.id===catAtual).label;
+  });
+  $('catAtualLabel').textContent = CATEGORIAS.find(c=>c.id===catAtual).label;
+}
+
+async function carregarFotos(edificioId){
+  const { data } = await sb.from('fotos').select('*').eq('edificio_id', edificioId).order('ordem');
+  const fotos = data || [];
+  if (!fotos.length){
+    $('galSecoes').innerHTML = '<p class="muted" style="padding:24px">Nenhuma foto ainda. Escolha a categoria acima e envie.</p>';
+    return;
+  }
+  const capa = edAtual?.foto_capa;
+  $('galSecoes').innerHTML = CATEGORIAS.map(c=>{
+    const doTipo = fotos.filter(f => (f.tipo||'outros') === c.id);
+    if (!doTipo.length) return '';
+    return `<div class="galsec">
+      <h4>${c.label} <span>${doTipo.length}</span></h4>
+      <div class="gal">${doTipo.map(f=>`
+        <div class="gitem ${f.url===capa?'iscapa':''}">
+          <img src="${f.url}">
+          <button class="del" onclick="excluirFoto('${f.id}','${edificioId}')" title="Excluir">×</button>
+          ${f.url===capa
+            ? '<div class="cap">★ CAPA</div>'
+            : `<button class="setcapa" onclick="definirCapa('${f.url}','${edificioId}')">definir capa</button>`}
+        </div>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+window.definirCapa = async (url, edId) => {
+  const { error } = await sb.from('edificios').update({ foto_capa: url }).eq('id', edId);
+  if(error) return toast('Erro: '+error.message, true);
+  edAtual.foto_capa = url;
+  const e = EDIFICIOS.find(x=>x.id===edId); if(e) e.foto_capa = url;
+  toast('Foto de capa definida.');
+  carregarFotos(edId); renderEd();
+};
+
+window.excluirFoto = async (fotoId, edId) => {
+  if(!confirm('Excluir esta foto?')) return;
+  await sb.from('fotos').delete().eq('id', fotoId);
+  carregarFotos(edId); toast('Foto excluída.');
+};
+
+$('drop').onclick = ()=> $('fileInput').click();
+$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+$('drop').ondragleave = ()=> $('drop').classList.remove('over');
+$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); subirFotos(e.dataTransfer.files); };
+$('fileInput').onchange = e => { subirFotos(e.target.files); e.target.value=''; };
+
+async function subirFotos(files){
+  if(!edAtual) return toast('Salve o edifício antes de subir fotos.', true);
+  const cat = CATEGORIAS.find(c=>c.id===catAtual).label;
+  toast(`Enviando ${files.length} foto(s) — ${cat}…`);
+  let primeira = null;
+  for (const file of files){
+    if (file.size > 8*1024*1024){ toast(`"${file.name}" passa de 8MB. Reduza antes de enviar.`, true); continue; }
+    const ext = (file.name.split('.').pop()||'jpg').toLowerCase();
+    const path = `${edAtual.slug}/${catAtual}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+    const { error: upErr } = await sb.storage.from(BUCKET).upload(path, file, { upsert:false });
+    if (upErr) { toast('Erro no upload: '+upErr.message, true); continue; }
+    const { data:{ publicUrl } } = sb.storage.from(BUCKET).getPublicUrl(path);
+    await sb.from('fotos').insert({
+      edificio_id: edAtual.id, url: publicUrl, tipo: catAtual,
+      legenda: cat, ordem: Date.now()%100000
+    });
+    if(!primeira) primeira = publicUrl;
+  }
+  // primeira foto de fachada vira capa automaticamente, se ainda não houver
+  if (primeira && !edAtual.foto_capa){
+    await sb.from('edificios').update({ foto_capa: primeira }).eq('id', edAtual.id);
+    edAtual.foto_capa = primeira;
+  }
+  await carregarFotos(edAtual.id);
+  toast('Fotos enviadas.');
+  const { data } = await sb.from('edificios').select('*').order('nome');
+  EDIFICIOS = data||[]; renderEd();
+}
+
+// ===================== IMÓVEIS =====================
+function renderIm(){
+  const q = norm($('imBusca').value), s = $('imStatus').value;
+  const list = IMOVEIS.filter(i=>{
+    if (s && i.status !== s) return false;
+    if (q && !norm((i.titulo||'')+' '+(i.codigo||'')+' '+(i.edificios?.nome||'')).includes(q)) return false;
+    return true;
+  });
+  const pages = Math.max(1, Math.ceil(list.length/PER));
+  if (imPage>pages) imPage=1;
+  $('imSub').textContent = `${list.length} imóveis · ${IMOVEIS.filter(i=>i.status==='disponivel').length} disponíveis`;
+  const slice = list.slice((imPage-1)*PER, imPage*PER);
+  $('imTable').innerHTML = slice.map(i=>`<tr>
+    <td><div class="nm">${i.titulo||'—'}</div><div class="sub">${i.codigo||''}${i.apartamento?' · apto '+i.apartamento:''}</div></td>
+    <td>${i.edificios?.nome || '<span class="sub">—</span>'}</td>
+    <td>${i.dormitorios||'—'}${i.suites?` (${i.suites} suíte)`:''}</td>
+    <td>${i.area_privativa? i.area_privativa+' m²':'—'}</td>
+    <td><b>${money(i.preco)}</b></td>
+    <td><span class="pill ${i.status==='disponivel'?'pronto':i.status==='reservado'?'warn':'gray'}">${i.status}</span></td>
+    <td><div class="acts"><button class="btn ghost sm" onclick="abrirIm('${i.id}')">Editar</button></div></td>
+  </tr>`).join('') || '<tr><td colspan="7" class="muted">Nenhum imóvel cadastrado. Clique em “+ Novo imóvel”.</td></tr>';
+
+  let ph = `<button ${imPage===1?'disabled':''} onclick="imPage--;renderIm()">‹</button>`;
+  for(let i=1;i<=pages;i++){ if(i===1||i===pages||Math.abs(i-imPage)<=2)
+    ph += `<button class="${i===imPage?'on':''}" onclick="imPage=${i};renderIm()">${i}</button>`; }
+  ph += `<button ${imPage===pages?'disabled':''} onclick="imPage++;renderIm()">›</button>`;
+  $('imPager').innerHTML = pages>1 ? ph : '';
+}
+['imBusca','imStatus'].forEach(id=> $(id).oninput = $(id).onchange = ()=>{imPage=1;renderIm();});
+
+window.abrirIm = (id) => {
+  imAtual = IMOVEIS.find(i=>i.id===id) || null;
+  const i = imAtual || {};
+  $('imModalTitle').textContent = imAtual ? 'Editar imóvel' : 'Novo imóvel';
+  $('i_codigo').value=i.codigo||''; $('i_edificio').value=i.edificio_id||'';
+  $('i_titulo').value=i.titulo||''; $('i_apto').value=i.apartamento||'';
+  $('i_final').value=i.finalidade||'venda';
+  $('i_dorm').value=i.dormitorios||''; $('i_suites').value=i.suites||''; $('i_vagas').value=i.vagas||'';
+  $('i_area').value=i.area_privativa||''; $('i_preco').value=i.preco||''; $('i_cond').value=i.condominio||'';
+  $('i_frente').checked=!!i.frente_mar; $('i_vista').checked=!!i.vista_mar;
+  $('i_mob').checked=!!i.mobiliado; $('i_permuta').checked=!!i.aceita_permuta;
+  $('i_desc').value=i.descricao||''; $('i_status').value=i.status||'disponivel';
+  $('i_pub').value=String(i.publicado ?? true);
+  $('i_prop').value=i.proprietario_nome||''; $('i_propfone').value=i.proprietario_fone||'';
+  $('btnExcluirIm').style.display = imAtual ? 'block':'none';
+  if (imAtual) carregarFotosIm(imAtual.id); else $('galIm').innerHTML='';
+  $('modalIm').classList.add('show');
+};
+$('btnNovoIm').onclick = ()=> abrirIm(null);
+
+// --- fotos do imóvel ---
+async function carregarFotosIm(imovelId){
+  const { data } = await sb.from('fotos').select('*').eq('imovel_id', imovelId).order('ordem');
+  const fotos = data || [];
+  $('galIm').innerHTML = fotos.length ? fotos.map(f=>`
+    <div class="gitem">
+      <img src="${f.url}">
+      <button class="del" onclick="excluirFotoIm('${f.id}','${imovelId}')">×</button>
+    </div>`).join('') : '';
+}
+window.excluirFotoIm = async (fotoId, imId) => {
+  if(!confirm('Excluir esta foto?')) return;
+  await sb.from('fotos').delete().eq('id', fotoId);
+  carregarFotosIm(imId); toast('Foto excluída.');
+};
+$('dropIm').onclick = ()=> { if(!imAtual) return toast('Salve o imóvel primeiro.', true); $('fileIm').click(); };
+$('dropIm').ondragover = e => { e.preventDefault(); $('dropIm').classList.add('over'); };
+$('dropIm').ondragleave = ()=> $('dropIm').classList.remove('over');
+$('dropIm').ondrop = e => { e.preventDefault(); $('dropIm').classList.remove('over'); subirFotosIm(e.dataTransfer.files); };
+$('fileIm').onchange = e => { subirFotosIm(e.target.files); e.target.value=''; };
+
+async function subirFotosIm(files){
+  if(!imAtual) return toast('Salve o imóvel antes de subir fotos.', true);
+  toast(`Enviando ${files.length} foto(s)…`);
+  for (const file of files){
+    if (file.size > 8*1024*1024){ toast(`"${file.name}" passa de 8MB.`, true); continue; }
+    const ext = (file.name.split('.').pop()||'jpg').toLowerCase();
+    const path = `imoveis/${imAtual.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+    const { error: upErr } = await sb.storage.from(BUCKET).upload(path, file);
+    if (upErr) { toast('Erro: '+upErr.message, true); continue; }
+    const { data:{ publicUrl } } = sb.storage.from(BUCKET).getPublicUrl(path);
+    await sb.from('fotos').insert({ imovel_id: imAtual.id, url: publicUrl, tipo:'apto', ordem: Date.now()%100000 });
+  }
+  await carregarFotosIm(imAtual.id);
+  toast('Fotos enviadas.');
+}
+
+$('btnSalvarIm').onclick = async () => {
+  const titulo = $('i_titulo').value.trim();
+  if(!titulo) return toast('O título é obrigatório.', true);
+  const payload = {
+    codigo: $('i_codigo').value.trim()||null,
+    edificio_id: $('i_edificio').value||null,
+    titulo, slug: slugify(titulo) + '-' + Date.now().toString(36),
+    apartamento: $('i_apto').value.trim()||null,
+    finalidade: $('i_final').value,
+    dormitorios: parseInt($('i_dorm').value)||null,
+    suites: parseInt($('i_suites').value)||null,
+    vagas: parseInt($('i_vagas').value)||null,
+    area_privativa: parseFloat($('i_area').value)||null,
+    preco: parseFloat($('i_preco').value)||null,
+    condominio: parseFloat($('i_cond').value)||null,
+    frente_mar: $('i_frente').checked, vista_mar: $('i_vista').checked,
+    mobiliado: $('i_mob').checked, aceita_permuta: $('i_permuta').checked,
+    descricao: $('i_desc').value.trim()||null,
+    status: $('i_status').value, publicado: $('i_pub').value==='true',
+    proprietario_nome: $('i_prop').value.trim()||null,
+    proprietario_fone: $('i_propfone').value.trim()||null
+  };
+  if (imAtual) delete payload.slug;
+  const res = imAtual
+    ? await sb.from('imoveis').update(payload).eq('id', imAtual.id)
+    : await sb.from('imoveis').insert(payload);
+  if (res.error) return toast('Erro: '+res.error.message, true);
+  toast(imAtual ? 'Imóvel atualizado.' : 'Imóvel criado.');
+  $('modalIm').classList.remove('show');
+  await carregarTudo();
+};
+$('btnExcluirIm').onclick = async () => {
+  if(!imAtual || !confirm('Excluir este imóvel?')) return;
+  const { error } = await sb.from('imoveis').delete().eq('id', imAtual.id);
+  if(error) return toast('Erro: '+error.message, true);
+  toast('Imóvel excluído.'); $('modalIm').classList.remove('show'); await carregarTudo();
+};
+
+// ===================== LEADS =====================
+function renderLd(){
+  const s = $('ldStatus').value;
+  const list = LEADS.filter(l=> !s || l.status===s);
+  $('ldSub').textContent = `${list.length} leads · ${LEADS.filter(l=>l.status==='novo').length} novos`;
+  $('ldTable').innerHTML = list.map(l=>`<tr>
+    <td><div class="nm">${l.nome||'—'}</div><div class="sub">${l.telefone||''} ${l.email||''}</div></td>
+    <td style="max-width:280px"><div class="sub">${(l.mensagem||'—').slice(0,90)}</div></td>
+    <td>${l.edificios?.nome || l.origem || '—'}</td>
+    <td><select class="f" style="padding:5px 9px;font-size:12.5px" onchange="mudarStatusLead('${l.id}',this.value)">
+      ${['novo','em_contato','visita','proposta','fechado','perdido'].map(s=>
+        `<option value="${s}" ${l.status===s?'selected':''}>${s}</option>`).join('')}
+    </select></td>
+    <td>${dt(l.criado_em)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nenhum lead ainda. Eles aparecem aqui quando alguém preenche o formulário no site.</td></tr>';
+}
+$('ldStatus').onchange = renderLd;
+window.mudarStatusLead = async (id, status) => {
+  const { error } = await sb.from('leads').update({ status }).eq('id', id);
+  if(error) return toast('Erro: '+error.message, true);
+  const l = LEADS.find(x=>x.id===id); if(l) l.status = status;
+  toast('Status atualizado.'); renderDash(); $('nLd').textContent = LEADS.filter(l=>l.status==='novo').length;
+};
+
+// ===================== MODAIS =====================
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = e => e.target.closest('.modal').classList.remove('show'));
+document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if(e.target===m) m.classList.remove('show'); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show')); });
+
+// ===================== INIT =====================
+boot();
+</script>
+</body>
+</html>

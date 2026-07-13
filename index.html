@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apartamentos em Capão da Canoa — Frente Mar, Coberturas e Lançamentos</title>
+<meta name="description" content="O portal especializado em apartamentos de Capão da Canoa. Edifícios, lançamentos, frente mar e alto padrão no Litoral Norte Gaúcho. CRECI-RS 72.386.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,0,600;9..144,1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#0f2b2e;--ink-soft:#365a5c;--sand:#f3ede3;--paper:#faf7f1;--foam:#e8ded0;--coral:#e2603f;--gold:#c69a52;
+--line:rgba(15,43,46,.14);--shadow:0 20px 50px -24px rgba(15,43,46,.35)}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;line-height:1.05;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+header{position:sticky;top:0;z-index:60;background:rgba(250,247,241,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{font-family:'Fraunces',serif;font-size:22px;font-weight:600;display:flex;align-items:center;gap:9px}.logo b{color:var(--coral)}
+.pin{width:11px;height:11px;border-radius:50% 50% 50% 0;background:var(--coral);transform:rotate(-45deg);display:inline-block}
+.nav-links{display:flex;gap:28px;font-size:14.5px;font-weight:500}
+.nav-links a{color:var(--ink-soft);transition:.2s}.nav-links a:hover{color:var(--coral)}
+.nav-cta{background:var(--ink);color:var(--sand);padding:10px 20px;border-radius:100px;font-size:14px;transition:.2s}
+.nav-cta:hover{background:var(--coral);transform:translateY(-1px)}
+
+.hero{position:relative;padding:70px 0 80px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 85% 0%,rgba(226,96,63,.10),transparent 55%),radial-gradient(90% 80% at 5% 100%,rgba(15,43,46,.06),transparent 60%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:22px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--coral);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.7)}}
+.hero h1{font-size:clamp(42px,6vw,68px);font-weight:400}
+.hero h1 em{font-style:italic;color:var(--coral)}
+.hero p.lede{font-size:18px;color:var(--ink-soft);max-width:44ch;margin:24px 0 0}
+.search{margin-top:34px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:8px;box-shadow:var(--shadow)}
+.search-row{display:flex;gap:6px}
+.search-field{flex:1;padding:14px 16px;border-radius:14px;transition:.2s}
+.search-field:hover{background:var(--sand)}
+.search-field label{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:3px}
+.search-field select,.search-field input{border:0;background:transparent;font-size:15px;font-weight:500;color:var(--ink);width:100%;outline:none;font-family:inherit;cursor:pointer}
+.search-btn{background:var(--coral);color:#fff;border:0;border-radius:14px;width:54px;font-size:20px;transition:.2s}
+.search-btn:hover{background:#c94e2f}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:13px;font-weight:500;color:var(--ink-soft);background:var(--sand);border:1px solid transparent;padding:7px 14px;border-radius:100px;transition:.2s}
+.chip:hover{border-color:var(--line);color:var(--ink)}
+
+.hero-visual{position:relative}
+.hero-visual .frame{border-radius:22px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:4/5;background:linear-gradient(160deg,#7fa6a3,#0f2b2e);position:relative}
+.hero-visual img{width:100%;height:100%;object-fit:cover}
+.hero-visual .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.4);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.float{position:absolute;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.float.tl{top:22px;left:-26px}
+.float.br{bottom:26px;right:-22px;display:flex;align-items:center;gap:12px}
+.float .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.float .v{font-family:'Fraunces',serif;font-size:22px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px}
+
+.strip{border-block:1px solid var(--line);background:var(--sand)}
+.strip .wrap{display:flex;justify-content:space-between;gap:20px;padding:26px 24px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column}
+.stat b{font-family:'Fraunces',serif;font-size:30px;font-weight:500}
+.stat span{font-size:13px;color:var(--ink-soft)}
+
+section{padding:72px 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:34px;gap:20px}
+.head h2{font-size:clamp(28px,3.6vw,40px)}
+.head .sub{font-size:15px;color:var(--ink-soft);margin-top:8px;max-width:52ch}
+.head a.more{font-size:14px;font-weight:600;color:var(--coral);white-space:nowrap}
+.head a.more:hover{text-decoration:underline}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.card .photo{aspect-ratio:3/2;position:relative;background:linear-gradient(160deg,#a9c3bf,#365a5c)}
+.card .photo img{width:100%;height:100%;object-fit:cover}
+.card .photo .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.45);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.tag{position:absolute;top:12px;left:12px;background:rgba(250,247,241,.94);color:var(--ink);font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:100px}
+.tag.coral{background:var(--coral);color:#fff}
+.card .body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .loc{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.card h3{font-size:19px;font-weight:500}
+.card .desc{font-size:13px;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:13px}
+.card .price{font-family:'Fraunces',serif;font-size:20px}
+.card .price small{display:block;font-family:Inter;font-size:11px;color:var(--ink-soft);font-weight:500}
+.card .go{font-weight:600;color:var(--coral)}
+.vazio{grid-column:1/-1;text-align:center;padding:50px;color:var(--ink-soft);border:1.5px dashed var(--line);border-radius:16px}
+.vazio b{color:var(--coral)}
+
+.bairros{background:var(--ink);color:var(--sand)}
+.bairros .head h2,.bairros .head .sub{color:var(--sand)}
+.bairros .head .sub{opacity:.8}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.btile{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:5/4;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,#7fa6a3,#0f2b2e);transition:.25s}
+.btile:hover{transform:translateY(-4px)}
+.btile .bg{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(15,43,46,.85))}
+.btile .cap{position:absolute;bottom:0;left:0;right:0;padding:18px}
+.btile .cap h3{font-size:21px}
+.btile .cap span{font-size:13px;opacity:.85}
+
+.band{background:var(--sand);border-radius:24px;padding:52px;text-align:center;position:relative;overflow:hidden}
+.band h2{font-size:clamp(28px,3.6vw,38px);max-width:20ch;margin:0 auto}
+.band p{color:var(--ink-soft);max-width:50ch;margin:16px auto 26px;font-size:16px}
+.band .btn{display:inline-block;background:var(--ink);color:var(--sand);padding:15px 32px;border-radius:100px;font-weight:500;transition:.2s}
+.band .btn:hover{background:var(--coral);transform:translateY(-2px)}
+
+footer{background:var(--ink);color:var(--foam);padding:60px 0 32px;margin-top:20px}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+.fcol h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:600}
+.fcol a{display:block;font-size:14px;color:var(--foam);opacity:.8;margin-bottom:10px;transition:.2s}.fcol a:hover{opacity:1}
+.fcol p{font-size:13.5px;opacity:.75;max-width:34ch}
+.fbot{border-top:1px solid rgba(255,255,255,.12);margin-top:42px;padding-top:22px;display:flex;justify-content:space-between;font-size:12.5px;opacity:.7;flex-wrap:wrap;gap:10px}
+
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero-visual{order:-1;max-width:420px}
+  .float.tl{left:0}.float.br{right:0}
+  .cards,.bgrid{grid-template-columns:repeat(2,1fr)}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+}
+@media(max-width:600px){
+  .search-row{flex-wrap:wrap}.search-field{flex:1 1 40%}.search-btn{width:100%;height:50px}
+  .cards,.bgrid,.fgrid{grid-template-columns:1fr}
+  .band{padding:36px 22px}.hero{padding:44px 0 56px}
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+  <a class="logo" href="/"><span class="pin"></span>Apartamentos<b>emCapão</b></a>
+  <div class="nav-links">
+    <a href="/edificios">Edifícios</a>
+    <a href="/edificios?s=Em obras">Lançamentos</a>
+    <a href="/bairro/navegantes">Navegantes</a>
+    <a href="/bairro/centro">Centro</a>
+    <a href="/bairro/zona-nova">Zona Nova</a>
+  </div>
+  <a class="nav-cta" href="#contato">Falar no WhatsApp</a>
+</nav></header>
+
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="eyebrow"><span class="dot"></span>Capão da Canoa · Litoral Norte Gaúcho</span>
+    <h1>Seu apartamento de <em>frente para o mar</em> começa aqui.</h1>
+    <p class="lede">O único portal 100% dedicado a apartamentos em Capão da Canoa. Coberturas, lançamentos na planta e vista mar — sem casas, sem ruído.</p>
+
+    <div class="search">
+      <div class="search-row">
+        <div class="search-field">
+          <label>Bairro</label>
+          <select id="s_bairro"><option value="">Todos</option>
+            <option>Navegantes</option><option>Centro</option><option>Zona Nova</option></select>
+        </div>
+        <div class="search-field">
+          <label>Situação</label>
+          <select id="s_sit"><option value="">Todas</option>
+            <option>Em obras</option><option>Pronto</option></select>
+        </div>
+        <div class="search-field">
+          <label>Buscar</label>
+          <input id="s_q" placeholder="nome do edifício…">
+        </div>
+        <button class="search-btn" onclick="buscar()" aria-label="Buscar">⌕</button>
+      </div>
+    </div>
+
+    <div class="chips">
+      <a class="chip" href="/edificios">Todos os edifícios</a>
+      <a class="chip" href="/edificios?s=Em obras">Lançamentos</a>
+      <a class="chip" href="/bairro/navegantes">Navegantes</a>
+      <a class="chip" href="/bairro/centro">Centro</a>
+      <a class="chip" href="/bairro/zona-nova">Zona Nova</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="frame" id="heroImg"><div class="ph">Foto de destaque (CRM)</div></div>
+    <div class="float tl"><div class="k">Edifícios no site</div><div class="v" id="fTotal">—</div></div>
+    <div class="float br">
+      <div class="avatar">FF</div>
+      <div><div class="k">Corretor local</div><div class="v" style="font-size:15px">Felipe · CRECI 72.386</div></div>
+    </div>
+  </div>
+</div></section>
+
+<div class="strip"><div class="wrap">
+  <div class="stat"><b id="n1">—</b><span>Edifícios no site</span></div>
+  <div class="stat"><b id="n2">—</b><span>Lançamentos em obras</span></div>
+  <div class="stat"><b id="n3">—</b><span>Imóveis à venda</span></div>
+  <div class="stat"><b>3</b><span>Bairros cobertos</span></div>
+</div></div>
+
+<section id="lancamentos"><div class="wrap">
+  <div class="head">
+    <div><h2>Lançamentos em Capão</h2>
+      <p class="sub">Os empreendimentos em obras — na planta, com as melhores condições de entrada e parcelamento.</p></div>
+    <a class="more" href="/edificios?s=Em obras">Ver todos →</a>
+  </div>
+  <div class="cards" id="cardsLanc"></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="head">
+    <div><h2>Edifícios em destaque</h2>
+      <p class="sub">Seleção entre os prédios mais procurados da cidade.</p></div>
+    <a class="more" href="/edificios">Ver todos →</a>
+  </div>
+  <div class="cards" id="cardsDest"></div>
+</div></section>
+
+<section class="bairros"><div class="wrap">
+  <div class="head">
+    <div><h2>Onde morar em Capão da Canoa</h2>
+      <p class="sub">Cada bairro tem um ritmo. Explore o perfil de cada um e o que está à venda.</p></div>
+  </div>
+  <div class="bgrid">
+    <a class="btile" href="/bairro/centro"><div class="bg"></div>
+      <div class="cap"><h3>Centro</h3><span id="bC">—</span></div></a>
+    <a class="btile" href="/bairro/zona-nova"><div class="bg"></div>
+      <div class="cap"><h3>Zona Nova</h3><span id="bZ">—</span></div></a>
+    <a class="btile" href="/bairro/navegantes"><div class="bg"></div>
+      <div class="cap"><h3>Navegantes</h3><span id="bN">—</span></div></a>
+  </div>
+</div></section>
+
+<section id="contato"><div class="wrap">
+  <div class="band">
+    <h2>Procura um apartamento em Capão?</h2>
+    <p>Me diga o que você busca — bairro, dormitórios, faixa de preço. Costumo ter opções que ainda não estão no site.</p>
+    <a class="btn" id="zapBtn" href="#" target="_blank">Falar no WhatsApp</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div class="fcol">
+      <div class="logo" style="color:var(--sand);margin-bottom:12px"><span class="pin"></span>Apartamentos<b style="color:var(--coral)">emCapão</b></div>
+      <p>O portal especializado em apartamentos de Capão da Canoa. Frente mar, coberturas, lançamentos e alto padrão no Litoral Norte Gaúcho.</p>
+    </div>
+    <div class="fcol"><h4>Bairros</h4>
+      <a href="/bairro/navegantes">Navegantes</a><a href="/bairro/centro">Centro</a><a href="/bairro/zona-nova">Zona Nova</a></div>
+    <div class="fcol"><h4>Comprar</h4>
+      <a href="/edificios">Todos os edifícios</a><a href="/edificios?s=Em obras">Lançamentos</a></div>
+    <div class="fcol"><h4>Contato</h4>
+      <a href="#contato">WhatsApp</a><a href="/painel">Área do corretor</a></div>
+  </div>
+  <div class="fbot">
+    <span>© 2026 ApartamentosEmCapão.com.br · CRECI-RS 72.386</span>
+    <span>Rede CondominiosNaPraia.com.br</span>
+  </div>
+</div></footer>
+
+<script>
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON);
+const $ = id => document.getElementById(id);
+const money = v => v ? 'R$ ' + Number(v).toLocaleString('pt-BR',{maximumFractionDigits:0}) : null;
+
+$('zapBtn').href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' +
+  encodeURIComponent('Olá Felipe! Procuro um apartamento em Capão da Canoa.');
+
+function buscar(){
+  const p = new URLSearchParams();
+  if ($('s_bairro').value) p.set('b', $('s_bairro').value);
+  if ($('s_sit').value)    p.set('s', $('s_sit').value);
+  if ($('s_q').value)      p.set('q', $('s_q').value);
+  location.href = '/edificios' + (p.toString() ? '?' + p : '');
+}
+$('s_q').addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
+
+function card(e){
+  const obra = e.situacao !== 'Pronto';
+  const preco = e.preco_minimo
+    ? '<div class="price">' + money(e.preco_minimo) + '<small>a partir de</small></div>'
+    : '<div class="price" style="font-size:15px;font-family:Inter;color:var(--ink-soft)">' +
+      (e.unidades ? e.unidades + ' unidades' : 'Consultar') + '</div>';
+  const foto = e.foto_capa
+    ? '<img src="' + e.foto_capa + '" alt="' + e.nome + '">'
+    : '<div class="ph">sem foto</div>';
+  return '<a class="card" href="/edificio/' + e.slug + '">' +
+    '<div class="photo">' + foto +
+      '<span class="tag ' + (obra ? 'coral' : '') + '">' + e.situacao + '</span></div>' +
+    '<div class="body">' +
+      '<div class="loc">' + (e.bairro || 'Capão da Canoa') + '</div>' +
+      '<h3>' + e.nome + '</h3>' +
+      '<p class="desc">' + (e.descricao || '') + '</p>' +
+      '<div class="foot">' + preco + '<span class="go">Ver edifício →</span></div>' +
+    '</div></a>';
+}
+
+async function carregar(){
+  const { data, error } = await sb.from('v_edificios')
+    .select('nome,slug,bairro,situacao,unidades,descricao,foto_capa,destaque,preco_minimo,unidades_disponiveis')
+    .order('nome');
+  if (error){ console.error(error); return; }
+  const ED = data || [];
+
+  const lanc = ED.filter(e => e.situacao !== 'Pronto').slice(0,3);
+  let dest = ED.filter(e => e.destaque && e.situacao === 'Pronto').slice(0,3);
+  if (!dest.length) dest = ED.filter(e => e.foto_capa).slice(0,3);
+
+  const vazio = t => '<div class="vazio">' + t +
+    '<br><b>Publique edifícios no painel</b> para eles aparecerem aqui.</div>';
+  $('cardsLanc').innerHTML = lanc.length ? lanc.map(card).join('') : vazio('Nenhum lançamento publicado ainda.');
+  $('cardsDest').innerHTML = dest.length ? dest.map(card).join('') : vazio('Nenhum edifício em destaque ainda.');
+
+  $('n1').textContent = ED.length;
+  $('n2').textContent = ED.filter(e => e.situacao !== 'Pronto').length;
+  $('n3').textContent = ED.reduce((a,e) => a + (e.unidades_disponiveis||0), 0);
+  $('fTotal').textContent = ED.length;
+
+  const cont = b => ED.filter(e => e.bairro === b).length;
+  $('bC').textContent = cont('Centro') + ' edifícios';
+  $('bZ').textContent = cont('Zona Nova') + ' edifícios';
+  $('bN').textContent = cont('Navegantes') + ' edifícios';
+
+  const comFoto = ED.find(e => e.foto_capa);
+  if (comFoto) $('heroImg').innerHTML = '<img src="' + comFoto.foto_capa + '" alt="' + comFoto.nome + '">';
+}
+carregar();
+</script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todos os Edifícios de Capão da Canoa — 1.023 prédios com endereço | ApartamentosEmCapão</title>
+<meta name="description" content="O guia mais completo de Capão da Canoa: 1.023 edifícios com endereço, número de unidades e bairro. Filtre por bairro, rua, porte, dormitórios e infraestrutura.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,0,600;9..144,1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f2b2e;--ink-soft:#365a5c;--sand:#f3ede3;--paper:#faf7f1;--foam:#e8ded0;--coral:#e2603f;--gold:#c69a52;--line:rgba(15,43,46,.13);--shadow:0 20px 50px -24px rgba(15,43,46,.35)}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;line-height:1.06;letter-spacing:-.015em}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:60;background:rgba(250,247,241,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{font-family:'Fraunces',serif;font-size:22px;font-weight:600;display:flex;align-items:center;gap:9px}.logo b{color:var(--coral)}
+.pin{width:11px;height:11px;border-radius:50% 50% 50% 0;background:var(--coral);transform:rotate(-45deg);display:inline-block}
+.nav-links{display:flex;gap:28px;font-size:14.5px;font-weight:500}.nav-links a{color:var(--ink-soft)}.nav-links a:hover{color:var(--coral)}
+.nav-cta{background:var(--ink);color:var(--sand);padding:10px 20px;border-radius:100px;font-size:14px}
+.hero{position:relative;padding:60px 0 36px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(130% 100% at 88% -10%,rgba(226,96,63,.12),transparent 52%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:16px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--coral);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.7)}}
+.hero h1{font-size:clamp(38px,6vw,66px);font-weight:400;max-width:16ch}.hero h1 em{font-style:italic;color:var(--coral)}
+.hero p.lede{font-size:18px;color:var(--ink-soft);max-width:58ch;margin-top:18px}
+.hstats{display:flex;gap:36px;margin-top:30px;flex-wrap:wrap}
+.hstat b{font-family:'Fraunces',serif;font-size:36px;font-weight:500;display:block;line-height:1}
+.hstat span{font-size:13px;color:var(--ink-soft)}
+.toolbar{position:sticky;top:70px;z-index:50;background:rgba(250,247,241,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:16px 0}
+.toolbar-inner{display:flex;flex-direction:column;gap:13px}
+.searchrow{display:flex;gap:12px}
+.searchbox{flex:1;display:flex;align-items:center;gap:11px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:13px 17px;transition:.2s}
+.searchbox:focus-within{border-color:var(--coral);box-shadow:0 0 0 4px rgba(226,96,63,.1)}
+.searchbox input{border:0;background:transparent;font-size:16px;width:100%;outline:none;font-family:inherit;color:var(--ink)}
+.searchbox .clear{background:none;border:0;color:var(--ink-soft);font-size:20px;display:none}.searchbox .clear.show{display:block}
+.sortsel{position:relative}.sortsel select{appearance:none;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:13px 40px 13px 16px;font-size:14px;font-family:inherit;color:var(--ink);font-weight:500}
+.sortsel::after{content:"▾";position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink-soft);font-size:12px}
+.filtergroups{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fgroup{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.flabel{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.chip{font-size:13px;font-weight:500;color:var(--ink-soft);background:var(--paper);border:1px solid var(--line);padding:8px 14px;border-radius:100px;transition:.18s;white-space:nowrap}
+.chip:hover{border-color:var(--ink-soft);color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--sand);border-color:var(--ink)}
+.chip.coral.on{background:var(--coral);border-color:var(--coral)}
+.divider{width:1px;height:22px;background:var(--line);margin:0 4px}
+.moretoggle{font-size:13px;font-weight:600;color:var(--coral);background:none;border:0;padding:8px 6px}
+.morefilters{display:none;gap:10px;flex-wrap:wrap;width:100%}.morefilters.show{display:flex}
+.ruasel select{appearance:none;background:var(--paper);border:1px solid var(--line);border-radius:100px;padding:8px 32px 8px 14px;font-size:13px;font-family:inherit;color:var(--ink-soft);font-weight:500}
+.meta{display:flex;justify-content:space-between;align-items:center;padding:22px 0 6px;flex-wrap:wrap;gap:10px}
+.meta .count{font-size:14px;color:var(--ink-soft)}.meta .count b{color:var(--ink);font-weight:600}
+.activefilters{display:flex;gap:6px;flex-wrap:wrap}
+.afil{font-size:12px;background:var(--sand);border:1px solid var(--line);padding:4px 10px 4px 12px;border-radius:100px;display:flex;align-items:center;gap:6px}
+.afil button{background:none;border:0;color:var(--ink-soft);font-size:14px}
+.clearall{font-size:13px;font-weight:600;color:var(--coral);background:none;border:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:14px 0 30px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.thumb{aspect-ratio:16/10;position:relative;background:linear-gradient(155deg,#a9c3bf,#2f5254)}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.45);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.thumb .badges{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
+.badge{font-size:11px;font-weight:600;padding:5px 11px;border-radius:100px}
+.badge.sit{background:rgba(250,247,241,.92);color:var(--ink)}.badge.sit.obra{background:var(--coral);color:#fff}
+.badge.feat{background:rgba(15,43,46,.78);color:#fff}
+.body{padding:17px;display:flex;flex-direction:column;gap:8px;flex:1}
+.loc{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.card h3{font-size:19px;font-weight:500}
+.addr{font-size:13.5px;color:var(--ink);display:flex;gap:6px;align-items:flex-start}
+.addr svg{flex-shrink:0;margin-top:3px;color:var(--coral)}
+.info{font-size:13px;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chips-mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chips-mini span{font-size:11px;color:var(--ink);background:var(--sand);padding:4px 10px;border-radius:100px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:13px;border-top:1px solid var(--line);font-size:13px}
+.units{color:var(--ink-soft)}.units b{color:var(--ink);font-weight:600}
+.go{font-weight:600;color:var(--coral);transition:.2s}
+.pager{display:flex;justify-content:center;align-items:center;gap:8px;padding:10px 0 70px;flex-wrap:wrap}
+.pager button{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:500;color:var(--ink-soft);min-width:42px}
+.pager button:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
+.pager button.on{background:var(--ink);color:var(--sand);border-color:var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .dots{color:var(--ink-soft);padding:0 4px}
+.empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--ink-soft)}
+.empty h3{font-size:24px;color:var(--ink);margin-bottom:8px}
+.empty button{margin-top:16px;background:var(--coral);color:#fff;border:0;padding:12px 24px;border-radius:100px;font-weight:500}
+footer{background:var(--ink);color:var(--foam);padding:50px 0 30px}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px}
+.fcol h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:600}
+.fcol a{display:block;font-size:14px;color:var(--foam);opacity:.8;margin-bottom:9px}.fcol a:hover{opacity:1}
+.fcol p{font-size:13.5px;opacity:.75;max-width:34ch}
+.fbot{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;padding-top:20px;display:flex;justify-content:space-between;font-size:12.5px;opacity:.7;flex-wrap:wrap;gap:10px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.nav-links{display:none}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.searchrow{flex-direction:column}.sortsel select{width:100%}.fgrid{grid-template-columns:1fr 1fr}.hstat b{font-size:28px}}
+</style><script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
+<header><nav class="wrap">
+  <a class="logo" href="/"><span class="pin"></span>Apartamentos<b>emCapão</b></a>
+  <div class="nav-links"><a href="/">Comprar</a><a href="#">Lançamentos</a><a href="#">Bairros</a><a href="#" style="color:var(--coral)">Edifícios</a></div>
+  <a class="nav-cta" href="#">Anunciar</a>
+</nav></header>
+<section class="hero"><div class="wrap">
+  <span class="eyebrow"><span class="dot"></span>Guia completo · Capão da Canoa</span>
+  <h1>Todos os edifícios de <em>Capão da Canoa</em></h1>
+  <p class="lede">Cada prédio da cidade, com endereço e número de unidades. Busque pelo nome, pela rua ou filtre por bairro, porte e infraestrutura.</p>
+  <div class="hstats">
+    <div class="hstat"><b id="s1">0</b><span>Edifícios mapeados</span></div>
+    <div class="hstat"><b id="s2">0</b><span>Unidades no total</span></div>
+    <div class="hstat"><b id="s3">0</b><span>Ruas cobertas</span></div>
+    <div class="hstat"><b id="s4">0</b><span>Em obras</span></div>
+  </div>
+</div></section>
+<div class="toolbar"><div class="wrap toolbar-inner">
+  <div class="searchrow">
+    <div class="searchbox">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="text" placeholder="Buscar por nome do edifício ou rua…" autocomplete="off">
+      <button class="clear" id="qclear">×</button>
+    </div>
+    <div class="sortsel"><select id="sort">
+      <option value="az">Ordem A–Z</option><option value="za">Ordem Z–A</option>
+      <option value="maior">Maiores primeiro</option><option value="menor">Menores primeiro</option>
+      <option value="obras">Em obras primeiro</option><option value="bairro">Por bairro</option>
+    </select></div>
+  </div>
+  <div class="filtergroups">
+    <div class="fgroup"><span class="flabel">Bairro</span>
+      <button class="chip on" data-type="bairro" data-val="">Todos</button>
+      <button class="chip" data-type="bairro" data-val="Navegantes">Navegantes</button>
+      <button class="chip" data-type="bairro" data-val="Centro">Centro</button>
+      <button class="chip" data-type="bairro" data-val="Zona Nova">Zona Nova</button>
+    </div>
+    <div class="divider"></div>
+    <div class="fgroup"><span class="flabel">Situação</span>
+      <button class="chip coral" data-type="sit" data-val="Em obras">Em obras</button>
+      <button class="chip" data-type="sit" data-val="Pronto">Prontos</button>
+    </div>
+    <div class="divider"></div>
+    <button class="moretoggle" id="moretoggle">+ Mais filtros</button>
+  </div>
+  <div class="morefilters" id="morefilters">
+    <div class="fgroup"><span class="flabel">Porte</span>
+      <button class="chip" data-type="porte" data-val="Grande">Grande (100+ un)</button>
+      <button class="chip" data-type="porte" data-val="Médio">Médio (40–99)</button>
+      <button class="chip" data-type="porte" data-val="Pequeno">Pequeno (&lt;40)</button>
+    </div>
+    <div class="divider"></div>
+    <div class="fgroup"><span class="flabel">Rua</span>
+      <span class="ruasel"><select id="rua"><option value="">Todas as ruas</option></select></span>
+    </div>
+    <div class="divider"></div>
+    <div class="fgroup"><span class="flabel">Características</span>
+      <button class="chip" data-type="fac" data-val="Frente mar">Frente mar</button>
+      <button class="chip" data-type="fac" data-val="Vista mar">Vista mar</button>
+      <button class="chip" data-type="fac" data-val="Rooftop">Rooftop</button>
+      <button class="chip" data-type="fac" data-val="Piscina">Piscina</button>
+      <button class="chip" data-type="fac" data-val="Academia">Academia</button>
+      <button class="chip" data-type="fac" data-val="Alto padrão">Alto padrão</button>
+    </div>
+  </div>
+</div></div>
+<div class="wrap"><div class="meta"><div class="count" id="count"></div><div class="activefilters" id="activefilters"></div></div></div>
+<main class="wrap"><div class="grid" id="grid"></div><div class="pager" id="pager"></div></main>
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div class="fcol"><div class="logo" style="color:var(--sand);margin-bottom:12px"><span class="pin"></span>Apartamentos<b style="color:var(--coral)">emCapão</b></div>
+      <p>O portal especializado em apartamentos e edifícios de Capão da Canoa, Litoral Norte Gaúcho.</p></div>
+    <div class="fcol"><h4>Bairros</h4><a href="#">Navegantes</a><a href="#">Centro</a><a href="#">Zona Nova</a></div>
+    <div class="fcol"><h4>Comprar</h4><a href="#">Frente mar</a><a href="#">Lançamentos</a><a href="#">Coberturas</a></div>
+    <div class="fcol"><h4>Contato</h4><a href="#">WhatsApp</a><a href="#">Anunciar imóvel</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 ApartamentosEmCapão.com.br · CRECI-RS 72.386</span><span>Rede CondominiosNaPraia.com.br</span></div>
+</div></footer>
+<script>
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON);
+let DATA = [];
+const PER=24;
+const state={q:"",bairro:"",sit:new Set(),porte:new Set(),fac:new Set(),rua:"",sort:"az",page:1};
+const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const grid=document.getElementById('grid'),count=document.getElementById('count'),active=document.getElementById('activefilters'),pager=document.getElementById('pager');
+
+// stats
+function anim(id,t,fmt){const el=document.getElementById(id);let n=0;const st=Math.max(1,Math.ceil(t/30));const iv=setInterval(()=>{n+=st;if(n>=t){n=t;clearInterval(iv)}el.textContent=fmt?n.toLocaleString('pt-BR'):n},22)}
+
+function matches(e){
+  if(state.bairro&&e.b!==state.bairro)return false;
+  if(state.sit.size&&!state.sit.has(e.st))return false;
+  if(state.porte.size&&!state.porte.has(e.p))return false;
+  if(state.rua&&e.r!==state.rua)return false;
+  if(state.fac.size){for(const f of state.fac){if(!e.f.includes(f))return false;}}
+  if(state.q){const h=norm(e.n+' '+e.b+' '+e.e+' '+e.i+' '+e.f.join(' '));if(!h.includes(norm(state.q)))return false;}
+  return true;
+}
+function sortList(l){const c=[...l];
+  if(state.sort==='az')c.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+  else if(state.sort==='za')c.sort((a,b)=>b.n.localeCompare(a.n,'pt'));
+  else if(state.sort==='maior')c.sort((a,b)=>(b.u||0)-(a.u||0));
+  else if(state.sort==='menor')c.sort((a,b)=>(a.u||0)-(b.u||0));
+  else if(state.sort==='obras')c.sort((a,b)=>(a.st==='Em obras'?0:1)-(b.st==='Em obras'?0:1)||a.n.localeCompare(b.n,'pt'));
+  else if(state.sort==='bairro')c.sort((a,b)=>(a.b||'zz').localeCompare(b.b||'zz','pt')||a.n.localeCompare(b.n,'pt'));
+  return c;}
+const PIN='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+function render(){
+  const list=sortList(DATA.filter(matches));
+  const pages=Math.max(1,Math.ceil(list.length/PER));
+  if(state.page>pages)state.page=1;
+  count.innerHTML='<b>'+list.length.toLocaleString('pt-BR')+'</b> '+(list.length===1?'edifício':'edifícios')+(pages>1?' · página '+state.page+' de '+pages:'');
+  const pills=[];
+  if(state.bairro)pills.push(['bairro',state.bairro,state.bairro]);
+  state.sit.forEach(v=>pills.push(['sit',v,v]));
+  state.porte.forEach(v=>pills.push(['porte',v,'Porte '+v]));
+  if(state.rua)pills.push(['rua',state.rua,'Rua '+state.rua]);
+  state.fac.forEach(v=>pills.push(['fac',v,v]));
+  active.innerHTML=pills.length?pills.map(([t,v,l])=>`<span class="afil">${l}<button data-t="${t}" data-v="${v}">×</button></span>`).join('')+'<button class="clearall" id="clearall">Limpar tudo</button>':'';
+  if(!list.length){grid.innerHTML='<div class="empty"><h3>Nenhum edifício encontrado</h3><p>Tente outro termo ou remova um filtro.</p><button id="reset">Limpar filtros</button></div>';pager.innerHTML='';return;}
+  const slice=list.slice((state.page-1)*PER,state.page*PER);
+  grid.innerHTML=slice.map(e=>{
+    const obra=e.st==='Em obras'?' obra':'';
+    const feat=e.f[0]?`<span class="badge feat">${e.f[0]}</span>`:'<span></span>';
+    const chips=(e.inf.length?e.inf:e.f).slice(0,3).map(x=>`<span>${x}</span>`).join('');
+    const addr=e.e?`<div class="addr">${PIN}<span>${e.e}</span></div>`:'';
+    return `<a class="card" href="/edificio/${e.s}">
+      <div class="thumb">${e.img?`<img src="${e.img}" alt="${e.n}" style="width:100%;height:100%;object-fit:cover">`:'<div class="ph">sem foto</div>'}<div class="badges"><span class="badge sit${obra}">${e.st}</span>${feat}</div></div>
+      <div class="body">
+        <div class="loc">${e.b||'Capão da Canoa'}</div>
+        <h3>${e.n}</h3>
+        ${addr}
+        ${e.i?`<p class="info">${e.i}</p>`:''}
+        <div class="chips-mini">${chips}</div>
+        <div class="foot"><span class="units">${e.u?'<b>'+e.u+'</b> unidades':(e.d?e.d+' dorm.':'Consultar')}</span><span class="go">Ver edifício →</span></div>
+      </div></a>`;}).join('');
+  // pager
+  let ph='';
+  ph+=`<button ${state.page===1?'disabled':''} data-p="${state.page-1}">‹</button>`;
+  const win=[];for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-state.page)<=2)win.push(i);}
+  let last=0;
+  win.forEach(i=>{if(last&&i-last>1)ph+='<span class="dots">…</span>';ph+=`<button class="${i===state.page?'on':''}" data-p="${i}">${i}</button>`;last=i;});
+  ph+=`<button ${state.page===pages?'disabled':''} data-p="${state.page+1}">›</button>`;
+  pager.innerHTML=ph;
+}
+const qEl=document.getElementById('q'),qC=document.getElementById('qclear');
+qEl.addEventListener('input',e=>{state.q=e.target.value;state.page=1;qC.classList.toggle('show',!!state.q);render();});
+qC.addEventListener('click',()=>{state.q='';qEl.value='';qC.classList.remove('show');state.page=1;render();});
+document.getElementById('sort').addEventListener('change',e=>{state.sort=e.target.value;state.page=1;render();});
+const rsel=document.getElementById('rua');
+rsel.addEventListener('change',e=>{state.rua=e.target.value;state.page=1;render();});
+document.getElementById('moretoggle').addEventListener('click',e=>{const m=document.getElementById('morefilters');const on=m.classList.toggle('show');e.target.textContent=on?'– Menos filtros':'+ Mais filtros';});
+document.querySelectorAll('.chip').forEach(b=>{b.addEventListener('click',()=>{
+  const t=b.dataset.type,v=b.dataset.val;state.page=1;
+  if(t==='bairro'){state.bairro=v;document.querySelectorAll('[data-type=bairro]').forEach(x=>x.classList.toggle('on',x.dataset.val===v));}
+  else{const s=t==='sit'?state.sit:t==='porte'?state.porte:state.fac;
+    if(s.has(v)){s.delete(v);b.classList.remove('on');}else{s.add(v);b.classList.add('on');}}
+  render();});});
+document.addEventListener('click',e=>{
+  if(e.target.matches('[data-p]')){state.page=parseInt(e.target.dataset.p);render();window.scrollTo({top:document.querySelector('.toolbar').offsetTop-80,behavior:'smooth'});}
+  if(e.target.matches('.afil button')){const t=e.target.dataset.t,v=e.target.dataset.v;state.page=1;
+    if(t==='bairro'){state.bairro='';document.querySelectorAll('[data-type=bairro]').forEach(x=>x.classList.toggle('on',x.dataset.val===''));}
+    else if(t==='rua'){state.rua='';rsel.value='';}
+    else{const s=t==='sit'?state.sit:t==='porte'?state.porte:state.fac;s.delete(v);
+      document.querySelectorAll(`[data-type=${t}][data-val="${v}"]`).forEach(x=>x.classList.remove('on'));}
+    render();}
+  if(e.target.id==='clearall'||e.target.id==='reset'){
+    state.q='';state.bairro='';state.rua='';state.sit.clear();state.porte.clear();state.fac.clear();state.page=1;
+    qEl.value='';qC.classList.remove('show');rsel.value='';
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+    document.querySelector('[data-type=bairro][data-val=""]').classList.add('on');render();}
+});
+
+async function carregar(){
+  const { data, error } = await sb.from('edificios')
+    .select('nome,slug,bairro,situacao,endereco,rua,unidades,porte,dormitorios,descricao,infraestrutura,caracteristicas,foto_capa')
+    .eq('publicado', true).order('nome');
+  if (error){ grid.innerHTML = '<div class="empty"><h3>Erro ao carregar</h3><p>'+error.message+'</p></div>'; return; }
+  DATA = (data||[]).map(e=>({
+    n:e.nome, s:e.slug, b:e.bairro||'', st:e.situacao, e:e.endereco||'', r:e.rua||'',
+    u:e.unidades||0, p:e.porte||'', d:e.dormitorios||'', i:e.descricao||'',
+    inf:e.infraestrutura||[], f:e.caracteristicas||[], img:e.foto_capa||'',
+    dn:(e.dormitorios||'').match(/\d/g)?.map(Number)||[]
+  }));
+  // stats
+  anim('s1',DATA.length);
+  anim('s2',DATA.reduce((a,e)=>a+(e.u||0),0),true);
+  anim('s3',new Set(DATA.filter(e=>e.r).map(e=>e.r)).size);
+  anim('s4',DATA.filter(e=>e.st==='Em obras').length);
+  // ruas
+  const ruas=[...new Set(DATA.filter(e=>e.r).map(e=>e.r))].sort((a,b)=>a.localeCompare(b,'pt'));
+  rsel.innerHTML = '<option value="">Todas as ruas</option>' + ruas.map(r=>`<option>${r}</option>`).join('');
+  render();
+}
+carregar();
+</script></body></html>
